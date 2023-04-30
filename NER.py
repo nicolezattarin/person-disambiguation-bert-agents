@@ -1,5 +1,6 @@
 # NER
 import spacy
+import pandas as pd
 from tqdm import tqdm
 nlp = spacy.load("en_core_web_sm")
 
@@ -14,21 +15,9 @@ def get_person_name (entities):
         return [k for k, v in entities.items() if v == "PERSON"]
     else:
         return None
+
     
-def add_person_name (body):
-    """
-    if a body has multiple person names
-    if the body has no person names, return None
-    """
-    
-    entities = get_ner(body)
-    names = get_person_name(entities)
-    if names is None:
-        return None
-    elif len(names) == 1:
-        return names[0]
-    
-def multiple_names(df):
+def name_entity_recognition(df):
     """
     handle bodies with multiple names: create a new row for each name
     """
@@ -39,7 +28,7 @@ def multiple_names(df):
         print ("Adding person name column")
         #tqdm pandas apply
         tqdm.pandas()
-        df["person_name"] = df["body"].progress_apply(add_person_name)
+        df["person_name"] = df["body"].progress_apply(lambda x: get_person_name(get_ner(x)))
     
     # remove rows with no person name
     print ("Removing rows with no person name")
@@ -51,3 +40,22 @@ def multiple_names(df):
     print ("------------------------------------")
     df = df.explode("person_name")
     return df
+
+
+if __name__ == "__main__":
+
+    # load data
+    df = pd.read_pickle("data/clean_data.pkl")
+
+
+    # # test
+    # print (df.head())
+    # x = get_ner(df.iloc[4]["body"])
+    # print (x.values())
+    # print (get_person_name(x))
+
+    # do it in bunches of 10k
+    ranging = range(0, len(df), 10000)
+    for i in tqdm(ranging):
+        named = name_entity_recognition(df.iloc[i:i+10000])
+        named.to_pickle(f"data/named_{i}.pkl")
