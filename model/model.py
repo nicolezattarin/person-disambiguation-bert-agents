@@ -5,7 +5,7 @@
 import torch
 from torch.utils.data import Dataset
 import torch.nn as nn
-from transformers import BertModel, BertConfig
+from transformers import BertModel, BertConfig, BertTokenizer
 import os
 
 class BiBertModel(nn.Module):
@@ -14,7 +14,8 @@ class BiBertModel(nn.Module):
         super(BiBertModel, self).__init__()
 
         self.hidden_size = 768
-        self.bert1 = BertModel.from_pretrained('bert-base-uncased', output_hidden_states=True)
+
+        self.bert1 = BertModel.from_pretrained('bert-base-uncased')
         self.bert2 = BertModel.from_pretrained('bert-base-uncased')
 
         self.dropout = nn.Dropout(dropout)

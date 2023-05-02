@@ -38,10 +38,11 @@ class dataset_text_name(Dataset):
 
 
 class dataset_binary(Dataset):
-    def __init__(self, folder='../dataset/training_binary', dataset='train'):
+    def __init__(self, folder='../dataset/training_binary', dataset='train', ndata=None):
 
         self.folder = folder
         self.dataset = dataset
+        self.ndata = ndata
         self.X1 = None
         self.X2 = None
         self.y = None
@@ -51,6 +52,12 @@ class dataset_binary(Dataset):
         self.X1 = torch.load(os.path.join(self.folder, self.dataset + '_X1.pt'))
         self.X2 = torch.load(os.path.join(self.folder, self.dataset + '_X2.pt'))
         self.y = torch.load(os.path.join(self.folder, self.dataset + '_y.pt'))
+
+        # ndata cut
+        if self.ndata is not None:
+            self.X1 = self.X1[:self.ndata]
+            self.X2 = self.X2[:self.ndata]
+            self.y = self.y[:self.ndata]
 
     def __len__(self):
         return len(self.X1)

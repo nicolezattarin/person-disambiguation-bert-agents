@@ -80,8 +80,6 @@ class classifier ():
 
         self.train_loss_log = []
         self.val_loss_log = []
-        self.train_loss_labels = pd.DataFrame() # loss for each label
-        self.val_loss_labels = pd.DataFrame() # loss for each label
 
         # if save_dir doews not exist, create it
         if not os.path.exists(save_dir):
@@ -96,12 +94,7 @@ class classifier ():
             val_loss = np.load(f'{save_dir}/val_loss.npy')
             self.val_loss_log = val_loss.tolist()
         
-        if os.path.exists(f'{save_dir}/train_loss_labels.csv'):
-            self.train_loss_labels = pd.read_csv(f'{save_dir}/train_loss_labels.csv', index_col=0)
-
-        if os.path.exists(f'{save_dir}/val_loss_labels.csv'):
-            self.val_loss_labels = pd.read_csv(f'{save_dir}/val_loss_labels.csv', index_col=0)
-
+       
         best_model = None
         best_val = np.inf
         for epoch_num in range(start_epoch, start_epoch+epochs):

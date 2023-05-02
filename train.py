@@ -5,7 +5,7 @@ import torch.nn as nn
 from transformers import BertForSequenceClassification, BertConfig
 from transformers import get_linear_schedule_with_warmup
 
-import time
+import os
 import datetime
 import random
 import numpy as np
@@ -43,12 +43,13 @@ def main (
     eps = 1e-8,
     dropout = 0.5,
     save_dir = 'checkpoints',
+    ndata = 1000,
 ):
     
     print (f"Loading dataset...")
     # Load the dataset into a pandas dataframe.
-    train_dataset = dataset_binary(dataset='train', folder='dataset/training_binary')
-    val_dataset = dataset_binary(dataset='val', folder='dataset/training_binary')
+    train_dataset = dataset_binary(dataset='train', folder='dataset/training_binary', ndata=ndata)
+    val_dataset = dataset_binary(dataset='val', folder='dataset/training_binary', ndata=ndata)
 
     train_dataloader = DataLoader(
                                     train_dataset,
@@ -119,11 +120,12 @@ if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser()
     parser.add_argument('--epochs', type=int, default=4)
-    parser.add_argument('--batch_size', type=int, default=2)
+    parser.add_argument('--batch_size', type=int, default=5)
     parser.add_argument('--learning_rate', type=float, default=2e-5)
     parser.add_argument('--eps', type=float, default=1e-8)
     parser.add_argument('--dropout', type=float, default=0.5)
     parser.add_argument('--save_dir', type=str, default='checkpoints')
+    parser.add_argument('--ndata', type=int, default=None)
     args = parser.parse_args()
 
     main(**vars(args))
