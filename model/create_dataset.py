@@ -5,8 +5,8 @@ import os
 
 class create_dataset_text_name():
 
-    def __init__(self, folder='../data/reduced', split=0.8, max_len=100):
-        self.tokenizer = BertTokenizer.from_pretrained('bert-base-uncased', do_lower_case=True)
+    def __init__(self, folder='../data/reduced', split=0.8, max_len=100, n_data=100):
+        self.tokenizer = BertTokenizer.from_pretrained('bert-base-uncased', do_lower_case=True, add_special_tokens=False)
 
         self.folder = folder
         self.split = split
@@ -14,6 +14,8 @@ class create_dataset_text_name():
         self.sentences = []
         self.X = None
         self.y = None
+
+        self.ndata = n_data
 
         self.max_len = max_len
 
@@ -25,20 +27,35 @@ class create_dataset_text_name():
 
     def load_data(self):
         with open(self.folder + '/bodies.txt', 'r') as f:
-            self.sentences = f.readlines()
+            for i, line in enumerate(f):
+                if i == self.ndata and self.ndata is not None:
+                    break
+                self.sentences.append(line)
         with open(self.folder + '/names.txt', 'r') as f:
-            self.y = f.readlines()
+            for i, line in enumerate(f):
+                if i == self.ndata and self.ndata is not None:
+                    break
+                self.sentences.append(line)
 
         self.labels = list(set(self.y))
         self.labels = [label.strip() for label in self.labels]
         self.labels2idx = {label: i for i, label in enumerate(self.labels)}
 
     def _encode(self, text):
-        # tokenize
+        # # brute force idea to workaround the fact that the tokenizer  gets rid of the [NAME] token
+        # text = text.split('[NAME]')
+
+        # for i, sentence in enumerate(text):
+        #     tokenized = self.tokenizer.tokenize(sentence)
+        #     if i != len(text) - 1:
+        #         text[i] = tokenized + ['[NAME]']
+        #     else:
+        #         text[i] = tokenized
+        # tokenized = [ token for sentence in text for token in sentence]
+
+        self.tokenizer.add_tokens(['[NAME]'])
         tokenized = self.tokenizer.tokenize(text)
-        # if more than 512 tokens, truncate
-        if len(tokenized) > 512:
-            tokenized = tokenized[:512]
+        
         # add [CLS] and [SEP]
         tokenized = ["[CLS]"] + tokenized + ["[SEP]"]
         # convert to ids
@@ -102,8 +119,13 @@ class create_dataset_text_name():
 
 class create_dataset_binary():
 
-    def __init__(self, folder='../data/reduced', split=0.8, max_len=100):
-        self.tokenizer = BertTokenizer.from_pretrained('bert-base-uncased', do_lower_case=True)
+    def __init__(self, folder='../data/reduced', split=0.8, max_len=100, n_data=None):
+        self.tokenizer = BertTokenizer.from_pretrained(
+                                                        'bert-base-uncased', 
+                                                        do_lower_case=True, 
+                                                        additional_special_tokens=['[MASK]']
+
+                                                    )
 
         self.folder = folder
         self.split = split
@@ -115,27 +137,58 @@ class create_dataset_binary():
         self.X1 = None
         self.X2 = None
 
+        self.special_token = '[MASK]'
+
         self.max_len = max_len
+        self.ndata = n_data
 
+        print ('Loading data...')
         self.load_data()
+        print (f'loaded {len(self.sentences)} sentences')
+        print ('Encoding...')
         self.encode()
+        print ('Cutting...')
         self.cut()
+        print ('Padding...')
         self.pad()
+        print ('Creating pairs and labels...')
         self.one_vs_all()
+        print ('Done!')
 
+        # print data stats
+        print ("-------------------")
+        print (f"Number of sentences: {len(self.sentences)}")
+        print (f"Number of names: {len(self.names)}")
+        print (f"Number of pairs: {len(self.X1)}")
+        print (f"Number of labels: {len(self.y)}")
+        
 
     def load_data(self):
         with open(self.folder + '/bodies.txt', 'r') as f:
-            self.sentences = f.readlines()
+            for i, line in enumerate(f):
+                if i == self.ndata and self.ndata is not None:
+                    break
+                self.sentences.append(line)
         with open(self.folder + '/names.txt', 'r') as f:
-            self.names = f.readlines()
+            for i, line in enumerate(f):
+                if i == self.ndata and self.ndata is not None:
+                    break
+                self.names.append(line)
+
 
     def _encode(self, text):
-        # tokenize
-        tokenized = self.tokenizer.tokenize(text)
-        # if more than 512 tokens, truncate
-        if len(tokenized) > 512:
-            tokenized = tokenized[:512]
+        # brute force idea to workaround the fact that the tokenizer  gets rid of the [NAME] token
+        text = text.split('[NAME]')
+
+        for i, sentence in enumerate(text):
+            tokenized = self.tokenizer.tokenize(sentence)
+            if i != len(text) - 1:
+                text[i] = tokenized + [self.special_token]
+            else:
+                text[i] = tokenized
+
+        tokenized = [ token for sentence in text for token in sentence ]
+
         # add [CLS] and [SEP]
         tokenized = ["[CLS]"] + tokenized + ["[SEP]"]
         # convert to ids
@@ -152,9 +205,13 @@ class create_dataset_binary():
 
     def cut(self):
         # cut around the [MASK] token
-        mask_token_id = self.tokenizer.convert_tokens_to_ids("[MASK]")
+        mask_token_id = self.tokenizer.convert_tokens_to_ids(self.special_token)
         for i, ids in enumerate(self.encoded_sentences):
-            mask_pos = ids.index(mask_token_id)[0] # get the first mask position
+            mask_pos = ids.index(mask_token_id) # get the first mask position
+
+            if isinstance(mask_pos, list) or isinstance(mask_pos, tuple):
+                mask_pos = mask_pos[0]
+                
             n_tokens_before = mask_pos - 1
             n_tokens_after = len(ids) - mask_pos - 1
 
@@ -165,12 +222,12 @@ class create_dataset_binary():
                 ids = ids[-self.max_len:]
             else:
                 ids = ids[mask_pos - self.max_len // 2:mask_pos + self.max_len // 2]
+            self.encoded_sentences[i] = ids
 
     def pad(self):
         # pad to max_len
         # pad token
         pad_token = self.tokenizer.convert_tokens_to_ids("[PAD]")
-
         for i, ids in enumerate(self.encoded_sentences):
             self.encoded_sentences[i] = ids + [pad_token] * (self.max_len - len(ids))
 
@@ -181,11 +238,12 @@ class create_dataset_binary():
         
         where label is 1 if sentence1 and sentence2 are referring to the same person, 0 otherwise
         """
-        self.X = [(self.encoded_sentences[i], self.encoded_sentences[j]) for i, j in zip(range(len(self.encoded_sentences)), range(1, len(self.encoded_sentences)))]
-        self.y = [1 if self.names[i] == self.names[j] else 0 for i, j in zip(range(len(self.names)), range(1, len(self.names)))]
-        
+        # X should contain all the possible pairs of sentences
+        from itertools import product
+        self.X = [(self.encoded_sentences[i], self.encoded_sentences[j]) for i, j in product(range(len(self.encoded_sentences)), range(len(self.encoded_sentences))) if i != j]
+        self.y = [1 if self.names[i] == self.names[j] else 0 for i, j in product(range(len(self.encoded_sentences)), range(len(self.encoded_sentences))) if i != j]
         self.X1 = [x[0] for x in self.X]
-        self.X2 = [x[1] for x in self.X]
+        self.X2 = [x[1] for x in self.X]    
 
     def save(self, folder='../dataset/training_binary'):
         if not os.path.exists(folder):
@@ -194,7 +252,6 @@ class create_dataset_binary():
         # split into train, test and validation
         train_size = int(self.split * len(self.X))
         test_size = (len(self.X) - train_size) // 2
-        val_size = len(self.X) - train_size - test_size
 
         train_X1 = self.X1[:train_size]
         train_X2 = self.X2[:train_size]

@@ -1,6 +1,7 @@
 import pandas as pd
 import numpy as np
 from tqdm import tqdm
+import os
 
 regex_delete = [
             r"semi[a-zA-Z]+",
@@ -434,7 +435,7 @@ def main(N):
     # mask names
     ############################
     
-    df["masked_body"] = df.apply(lambda x: x["body"].replace(x["actual_name"], "[MASK]"), axis=1)
+    df["masked_body"] = df.apply(lambda x: x["body"].replace(x["actual_name"], "[NAME]"), axis=1)
 
     df.drop_duplicates(subset=["clean_name", "masked_body"], inplace=True)
     df.to_pickle("data/masked_names.pkl")
