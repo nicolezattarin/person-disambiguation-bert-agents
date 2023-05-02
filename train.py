@@ -1,9 +1,7 @@
 import torch
-from torch.utils.data import TensorDataset, DataLoader, RandomSampler, SequentialSampler
+from torch.utils.data import  DataLoader, RandomSampler, SequentialSampler
 from torch.optim import AdamW
 import torch.nn as nn
-from transformers import BertForSequenceClassification, BertConfig
-from transformers import get_linear_schedule_with_warmup
 
 import os
 import datetime
@@ -49,8 +47,13 @@ def main (
     print (f"Loading dataset...")
     # Load the dataset into a pandas dataframe.
     train_dataset = dataset_binary(dataset='train', folder='dataset/training_binary', ndata=ndata)
-    val_dataset = dataset_binary(dataset='val', folder='dataset/training_binary', ndata=ndata)
+    val_dataset = dataset_binary(dataset='val', folder='dataset/training_binary', ndata=int(0.2*ndata))
 
+    # save dataset subsample 
+    train_dataset.save_dataset('dataset/training_binary', 'train_subsample')
+
+
+    print (f"Loaded {len(train_dataset)} training samples")
     train_dataloader = DataLoader(
                                     train_dataset,
                                     sampler = RandomSampler(train_dataset),
@@ -58,12 +61,10 @@ def main (
                                 )
 
     val_dataloader = DataLoader(
-                                        val_dataset,                
-                                        sampler = SequentialSampler(val_dataset),
-                                        batch_size = batch_size
-                                    )
-
-
+                                    val_dataset,                
+                                    sampler = SequentialSampler(val_dataset),
+                                    batch_size = batch_size
+                                )
 
     print (f"Loading model...")
     model = BiBertModel(dropout)
@@ -102,16 +103,8 @@ def main (
             early_stopping=EarlyStopping(patience=5),
             )
 
-    # plot learning curves
-    from utils import plot_learning_curves
-    plot_learning_curves(
-        val_path=os.path.join(save_dir, 'val_loss.npy'),
-        train_path=os.path.join(save_dir, 'train_loss.npy'),
-        save_dir=save_dir,
-        )
 
     time_elapsed = (time.time() - start_time) / 3600
-
     print ("Training done, time elapsed = ", time_elapsed, " hours")
 
 
@@ -121,11 +114,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument('--epochs', type=int, default=4)
     parser.add_argument('--batch_size', type=int, default=5)
-    parser.add_argument('--learning_rate', type=float, default=2e-5)
-    parser.add_argument('--eps', type=float, default=1e-8)
+    parser.add_argument('--learning_rate', type=float, default=1e-4)
+    parser.add_argument('--eps', type=float, default=1e-5)
     parser.add_argument('--dropout', type=float, default=0.5)
     parser.add_argument('--save_dir', type=str, default='checkpoints')
-    parser.add_argument('--ndata', type=int, default=None)
+    parser.add_argument('--ndata', type=int, default=5000)
     args = parser.parse_args()
 
     main(**vars(args))

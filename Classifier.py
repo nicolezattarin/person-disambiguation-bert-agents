@@ -194,10 +194,7 @@ class classifier ():
                 self.save_optimizer_state(f'{save_dir}/optimizer_{epoch_num}.torch')
 
             np.save(f'{save_dir}/train_loss.npy', self.train_loss_log)
-            np.save(f'{save_dir}/val_loss.npy', self.val_loss_log)
-            self.train_loss_labels.to_csv(f'{save_dir}/train_loss_labels.csv', index=False)
-            self.val_loss_labels.to_csv(f'{save_dir}/val_loss_labels.csv', index=False)
-    
+            np.save(f'{save_dir}/val_loss.npy', self.val_loss_log)    
 
 
     def history(self):
@@ -385,17 +382,11 @@ class classifier ():
         cm = confusion_matrix(all_labels, all_predictions, normalize='true')
         cm = pd.DataFrame(cm)
 
-        # Top-k Accuracy classification score.
-        from sklearn.metrics import top_k_accuracy_score
-        top2_acc = top_k_accuracy_score(all_labels, all_outputs, k=2)
-        top3_acc = top_k_accuracy_score(all_labels, all_outputs, k=3)
 
         r = {
             'metrics': results,
             'report': report,
             'cm': cm,
-            'top2_acc': top2_acc,
-            'top3_acc': top3_acc
         } 
         return r
         

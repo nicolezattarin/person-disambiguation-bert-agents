@@ -2,6 +2,7 @@ from transformers import BertTokenizer
 from torch.utils.data import Dataset
 import torch
 import os
+import random
 
 class create_dataset_text_name():
 
@@ -42,22 +43,20 @@ class create_dataset_text_name():
         self.labels2idx = {label: i for i, label in enumerate(self.labels)}
 
     def _encode(self, text):
-        # # brute force idea to workaround the fact that the tokenizer  gets rid of the [NAME] token
-        # text = text.split('[NAME]')
+        # brute force idea to workaround the fact that the tokenizer  gets rid of the [NAME] token
+        text = text.split('[NAME]')
 
-        # for i, sentence in enumerate(text):
-        #     tokenized = self.tokenizer.tokenize(sentence)
-        #     if i != len(text) - 1:
-        #         text[i] = tokenized + ['[NAME]']
-        #     else:
-        #         text[i] = tokenized
-        # tokenized = [ token for sentence in text for token in sentence]
+        for i, sentence in enumerate(text):
+            tokenized = self.tokenizer.tokenize(sentence)
+            if i != len(text) - 1:
+                text[i] = tokenized + ['[NAME]']
+            else:
+                text[i] = tokenized
+        tokenized = [ token for sentence in text for token in sentence]
 
         self.tokenizer.add_tokens(['[NAME]'])
         tokenized = self.tokenizer.tokenize(text)
         
-        # add [CLS] and [SEP]
-        tokenized = ["[CLS]"] + tokenized + ["[SEP]"]
         # convert to ids
         ids = self.tokenizer.convert_tokens_to_ids(tokenized)
         return ids
@@ -119,7 +118,15 @@ class create_dataset_text_name():
 
 class create_dataset_binary():
 
-    def __init__(self, folder='../data/reduced', split=0.8, max_len=100, n_data=None):
+    def __init__(self, 
+                 folder='../data/reduced', 
+                 split=0.8, 
+                 max_len=100, 
+                 n_data=None,
+                 method='1_to_5',
+                 ):
+        
+        
         self.tokenizer = BertTokenizer.from_pretrained(
                                                         'bert-base-uncased', 
                                                         do_lower_case=True, 
@@ -129,6 +136,7 @@ class create_dataset_binary():
 
         self.folder = folder
         self.split = split
+        self.method = method
 
         self.sentences = []
         self.names = []
@@ -152,7 +160,7 @@ class create_dataset_binary():
         print ('Padding...')
         self.pad()
         print ('Creating pairs and labels...')
-        self.one_vs_all()
+        self.create_pairs()
         print ('Done!')
 
         # print data stats
@@ -161,6 +169,10 @@ class create_dataset_binary():
         print (f"Number of names: {len(self.names)}")
         print (f"Number of pairs: {len(self.X1)}")
         print (f"Number of labels: {len(self.y)}")
+        print (f"Number of labels 1: {sum(self.y)}")
+        print (f"Number of labels 0: {len(self.y) - sum(self.y)}")
+
+
         
 
     def load_data(self):
@@ -189,8 +201,6 @@ class create_dataset_binary():
 
         tokenized = [ token for sentence in text for token in sentence ]
 
-        # add [CLS] and [SEP]
-        tokenized = ["[CLS]"] + tokenized + ["[SEP]"]
         # convert to ids
         ids = self.tokenizer.convert_tokens_to_ids(tokenized)
         return ids
@@ -232,18 +242,40 @@ class create_dataset_binary():
             self.encoded_sentences[i] = ids + [pad_token] * (self.max_len - len(ids))
 
     
-    def one_vs_all(self):
+    def create_pairs(self):
         """
         create the actual dataswet, which is made of (sentence1, sentence2, label)
         
         where label is 1 if sentence1 and sentence2 are referring to the same person, 0 otherwise
         """
-        # X should contain all the possible pairs of sentences
         from itertools import product
-        self.X = [(self.encoded_sentences[i], self.encoded_sentences[j]) for i, j in product(range(len(self.encoded_sentences)), range(len(self.encoded_sentences))) if i != j]
-        self.y = [1 if self.names[i] == self.names[j] else 0 for i, j in product(range(len(self.encoded_sentences)), range(len(self.encoded_sentences))) if i != j]
-        self.X1 = [x[0] for x in self.X]
-        self.X2 = [x[1] for x in self.X]    
+        if self.method == 'all_vs_all':
+            # X should contain all the possible pairs of sentences
+            self.X = [(self.encoded_sentences[i], self.encoded_sentences[j]) for i, j in product(range(len(self.encoded_sentences)), range(len(self.encoded_sentences))) if i != j]
+            self.y = [1 if self.names[i] == self.names[j] else 0 for i, j in product(range(len(self.encoded_sentences)), range(len(self.encoded_sentences))) if i != j]
+            self.X1 = [x[0] for x in self.X]
+            self.X2 = [x[1] for x in self.X]  
+        elif self.method == '1_to_5':
+            # for each positive example, get 5 negative examples
+
+            unique_names = list(set(self.names))
+            self.X = []
+            self.y = []
+            for name in unique_names:
+                positive_examples = [(self.encoded_sentences[i], self.encoded_sentences[j]) \
+                                     for i, j in product(range(len(self.encoded_sentences)), range(len(self.encoded_sentences)))\
+                                          if i != j and self.names[i] == self.names[j] and self.names[i] == name]
+                negative_examples = [(self.encoded_sentences[i], self.encoded_sentences[j]) \
+                                     for i, j in product(range(len(self.encoded_sentences)), range(len(self.encoded_sentences)))\
+                                          if i != j and self.names[i] != self.names[j] and self.names[i] == name]
+                # keep 5 random negative examples for each positive example
+                n_negatives = min(5*len(positive_examples), len(negative_examples))
+                negative_examples = random.sample(negative_examples, n_negatives)
+                self.X += positive_examples + negative_examples
+                self.y += [1] * len(positive_examples) + [0] * len(negative_examples)
+            self.X1 = [x[0] for x in self.X]
+            self.X2 = [x[1] for x in self.X]
+
 
     def save(self, folder='../dataset/training_binary'):
         if not os.path.exists(folder):

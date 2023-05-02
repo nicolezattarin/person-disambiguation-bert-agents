@@ -1,0 +1,181 @@
+"""
+Parameters
+----------
+
+batch_size : int
+    batch size
+
+save_dir : str
+    directory where checkpoints are saved. all results are saved in this directory
+
+ndata : int
+    number of data to train (default: None, all data)
+
+data_path : str
+    path to data
+
+"""
+
+import torch
+import torch.nn as nn
+import torch.optim as optim
+import os
+import glob
+import json
+import numpy as np
+import pandas as pd
+from torch.utils.data import  DataLoader, RandomSampler, SequentialSampler
+
+import seaborn as sns
+import matplotlib.pyplot as plt
+from model.dataset import dataset_binary
+from model.model import BiBertModel
+from EarlyStopping import EarlyStopping
+from Classifier import classifier
+
+import argparse
+parser = argparse.ArgumentParser(description='training')
+parser.add_argument('--batch_size', type=int, default=256, help='batch size (default: 128)')
+parser.add_argument('--save_dir', type=str, default='checkpoints', help='directory to save checkpoints (default: checkpoints/pointnet)')
+parser.add_argument('--ndata', type=int, default=5000, help='number of data to train (default: None)')
+parser.add_argument('--data_path', type=str, default='dataset/training_binary', help='path to data')
+
+args = parser.parse_args()
+
+
+
+def main(
+    batch_size=64,
+    save_dir='checkpoints',
+    ndata=100,
+    data_path='dataset/cleaned/ngram_dataset/'
+    ):
+    torch.manual_seed(1)
+
+    # check that savedir exists
+    if not os.path.exists(save_dir):
+        raise Exception("No checkpoint found in {}".format(save_dir))
+
+    
+    print ('Loading training data...')
+    train_dataset = dataset_binary(dataset='train_subsample', folder='dataset/training_binary', ndata=ndata)
+    train_loader = DataLoader(train_dataset, batch_size=128, shuffle=True, num_workers=4)
+
+    print ('Loading test data...')
+    test_dataset = dataset_binary(dataset='test', folder='dataset/training_binary', ndata=ndata)
+    test_loader = DataLoader(test_dataset, batch_size=128, shuffle=True, num_workers=4)
+
+
+    ##############################
+    model = BiBertModel(dropout=0.5)
+    
+    #  device
+    device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
+    print ("device = ", device)
+    model.to(device)
+
+    # classifier
+    clf = classifier(model, device=device)
+    
+    # use best model if exists
+    if os.path.exists(os.path.join(save_dir, 'best_model.torch')):
+        print ("Loading best model")
+        model.load_state_dict(torch.load(os.path.join(save_dir, 'best_model.torch')))
+    else:
+        raise Exception("No best model saved")
+
+
+    ##############################
+    # test on train set
+    ##############################
+    print ("Starting testing on train set")
+    r_train = clf.test(train_loader)
+    print ("Testing on train set done")
+
+    ##############################
+    # test on test set
+    ##############################
+    print ("Starting testing on test set")
+    r_test = clf.test(test_loader)
+    print ("Testing done")
+
+
+    ##############################
+    # print results and metrics
+    ##############################
+    results = {
+        'train': r_train,
+        'test': r_test,
+    }     
+        
+
+    for d, r in results.items():
+        results = r['metrics']
+        report = r['report']
+        cm = r['cm']
+        print ("*"*20)
+        print ("Results on ", d, " set")
+
+        # print results
+        print (f"\nMetrics: ")
+        print (results)
+
+        # classification report
+        print ("\nClassification report: ")
+        # remove last three rows (accuracy, macro avg, weighted avg)
+        report = report[:-3]
+        report = report.sort_values(by='f1-score', ascending=False)
+        report = report.round(2)
+        print (report)
+
+        # save classification report
+        report_path = os.path.join(save_dir, d+'_classification_report.csv')
+        report.to_csv(report_path)
+
+
+        # confusion matrix
+        print ("\nSaving confusion matrix: ")
+
+        #round values to 2 decimals for annot
+        annot = np.round(cm,2)
+        annot = annot.astype('str')
+        annot[annot=='0.0']='0'
+
+        fig, ax = plt.subplots(figsize=(18,14))
+        sns.set_theme(style='white', font_scale=1.5, palette='PuBu')
+        sns.heatmap(cm, cmap='PuBu', annot=annot, ax=ax, cbar=False, fmt='')
+        # change index in cm to names
+        fig.savefig(os.path.join(save_dir, d+'_confusion_matrix.pdf'), bbox_inches='tight')
+
+
+        # add labels to the clustermap
+        print ("Confusion matrix: ")
+        sns.clustermap(cm, cmap='PuBu', annot=annot, fmt='', cbar=False,figsize=(18,14)).savefig(os.path.join(save_dir, d+'_confusion_matrix_clustermap.pdf'), bbox_inches='tight')
+
+        # save top2 and top3 accuracy
+
+
+    
+        # save top2 and top3 accuracy together with classification report in  d+'_results.csv'
+        with open (os.path.join(save_dir, d+'_results.txt'), 'w') as f:
+            # metrics 
+            f.write("{:<15s} {:<10s}\n".format('metric', 'value'))
+            f.write("{:<15s} {:<10s}\n".format('accuracy', str(results['accuracy'][0])))
+            f.write("{:<15s} {:<10s}\n".format('recall',  str(results['recall'][0])))
+            f.write("{:<15s} {:<10s}\n".format('precision',  str(results['precision'][0])))
+            f.write("{:<15s} {:<10s}\n".format('f1',  str(results['f1'][0])))
+
+            
+            # classification report
+            f.write(f"\n\nClassification report:\n")
+            f.write ('{:<20s} {:<10s} {:<10s} {:<10s} {:<10s}\n'.format('label', 'precision', 'recall', 'f1-score', 'support'))
+            for label, row in report.iterrows():
+                f.write ('{:<20s} {:<10s} {:<10s} {:<10s} {:<10s}\n'.format(label, str(row['precision']), str(row['recall']), str(row['f1-score']), str(row['support'])))
+
+
+
+
+if __name__ == '__main__':
+    main(
+        **vars(args)
+        )

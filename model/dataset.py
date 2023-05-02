@@ -38,7 +38,12 @@ class dataset_text_name(Dataset):
 
 
 class dataset_binary(Dataset):
-    def __init__(self, folder='../dataset/training_binary', dataset='train', ndata=None):
+    def __init__(self, 
+                folder='../dataset/training_binary', 
+                dataset='train', 
+                ndata=None, 
+                shuffle=True
+                ):
 
         self.folder = folder
         self.dataset = dataset
@@ -46,13 +51,18 @@ class dataset_binary(Dataset):
         self.X1 = None
         self.X2 = None
         self.y = None
+        self.shuffle = shuffle
         self.load_data()
 
     def load_data(self):
         self.X1 = torch.load(os.path.join(self.folder, self.dataset + '_X1.pt'))
         self.X2 = torch.load(os.path.join(self.folder, self.dataset + '_X2.pt'))
         self.y = torch.load(os.path.join(self.folder, self.dataset + '_y.pt'))
-
+        # shuffle
+        if self.shuffle:
+            from sklearn.utils import shuffle
+            self.X1, self.X2, self.y = shuffle(self.X1, self.X2, self.y)
+           
         # ndata cut
         if self.ndata is not None:
             self.X1 = self.X1[:self.ndata]
@@ -66,6 +76,15 @@ class dataset_binary(Dataset):
         return [torch.tensor(self.X1[item], dtype=torch.long), 
                 torch.tensor(self.X2[item], dtype=torch.long),
                 torch.tensor(self.y[item], dtype=torch.long)]
+    
+
+    def save_dataset(self, path, filename):
+        torch.save(self.X1, os.path.join(path, filename + '_X1.pt'))
+        torch.save(self.X2, os.path.join(path, filename + '_X2.pt'))
+        torch.save(self.y, os.path.join(path, filename + '_y.pt'))
+        print ("Dataset saved to {}".format(path))
+
+
 
 
 
