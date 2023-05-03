@@ -6,6 +6,7 @@ import torch
 from torch.utils.data import Dataset
 import torch.nn as nn
 from transformers import BertModel, BertConfig, BertTokenizer
+from transformers.adapters import BertAdapterModel
 import os
 
 class BiBertModel(nn.Module):
@@ -15,11 +16,13 @@ class BiBertModel(nn.Module):
 
         self.hidden_size = 768
 
-        self.bert1 = BertModel.from_pretrained('bert-base-uncased')
-        self.bert2 = BertModel.from_pretrained('bert-base-uncased')
+        self.bert1 = BertAdapterModel.from_pretrained('bert-base-uncased')
+        self.bert2 = BertAdapterModel.from_pretrained('bert-base-uncased')
 
         self.dropout = nn.Dropout(dropout)
-        self.linear = nn.Linear(self.hidden_size*2, 2)
+        # self.linear = nn.Linear(self.hidden_size*2, 2)
+        self.bilinear = nn.Bilinear(self.hidden_size, self.hidden_size, 100)
+        self.linear = nn.Linear(100, 2)
 
         self.tokenizer = BertTokenizer.from_pretrained(
                                                 'bert-base-uncased', 
@@ -71,16 +74,20 @@ class BiBertModel(nn.Module):
         pooled_output2 = torch.stack(out1, dim=0)
 
 
-        # concat pooled_output1 and pooled_output2
-        # pooled_output: (batch_size, hidden_size*2)
-        pooled_output = torch.cat((pooled_output1, pooled_output2), dim=1)
+        # # concat pooled_output1 and pooled_output2
+        # # pooled_output: (batch_size, hidden_size*2)
+        # pooled_output = torch.cat((pooled_output1, pooled_output2), dim=1)
 
-        # dropout
-        # pooled_output: (batch_size, hidden_size*2)
-        pooled_output = self.dropout(pooled_output)
+        # # dropout
+        # # pooled_output: (batch_size, hidden_size*2)
 
-        # logits: (batch_size, 2)
-        logits = self.linear(pooled_output)
+        # pooled_output = self.dropout(pooled_output)
+
+        logits = self.bilinear(pooled_output1, pooled_output2)
+
+
+        # # logits: (batch_size, 2)
+        logits = self.linear(logits)
 
         return logits
         

@@ -1,7 +1,8 @@
 import torch
 from torch.utils.data import  DataLoader, RandomSampler, SequentialSampler
-from torch.optim import AdamW
+from torch.optim import Adam
 import torch.nn as nn
+from transformers import get_scheduler
 
 import os
 import datetime
@@ -75,10 +76,13 @@ def main (
     print (f"Model loaded.")
 
     print (f"Training...")
-    optimizer = AdamW(model.parameters(),
+    optimizer = Adam(model.parameters(),
                     lr = learning_rate, # args.learning_rate - default is 5e-5, our notebook had 2e-5   
-                    eps = eps # args.adam_epsilon  - default is 1e-8.
+                    weight_decay = 1e-5
                     )
+    num_training_steps = epochs * len(train_dataloader)
+    scheduler = get_scheduler(name="cosine_with_restarts", optimizer=optimizer, 
+                            num_warmup_steps=200, num_training_steps=num_training_steps)
     criterion = nn.CrossEntropyLoss()
 
     # classifier
@@ -101,6 +105,7 @@ def main (
             start_epoch=epoches_done+1,
             save_every=10,
             early_stopping=EarlyStopping(patience=5),
+            scheduler=scheduler
             )
 
 
@@ -112,13 +117,13 @@ if __name__ == "__main__":
 
     import argparse
     parser = argparse.ArgumentParser()
-    parser.add_argument('--epochs', type=int, default=4)
-    parser.add_argument('--batch_size', type=int, default=5)
-    parser.add_argument('--learning_rate', type=float, default=1e-4)
-    parser.add_argument('--eps', type=float, default=1e-5)
+    parser.add_argument('--epochs', type=int, default=10)
+    parser.add_argument('--batch_size', type=int, default=2)
+    parser.add_argument('--learning_rate', type=float, default=1e-5)
+    parser.add_argument('--eps', type=float, default=1e-8)
     parser.add_argument('--dropout', type=float, default=0.5)
-    parser.add_argument('--save_dir', type=str, default='checkpoints')
-    parser.add_argument('--ndata', type=int, default=5000)
+    parser.add_argument('--save_dir', type=str, default='checkpoints2')
+    parser.add_argument('--ndata', type=int, default=20000)
     args = parser.parse_args()
 
     main(**vars(args))

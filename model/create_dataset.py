@@ -121,9 +121,9 @@ class create_dataset_binary():
     def __init__(self, 
                  folder='../data/reduced', 
                  split=0.8, 
-                 max_len=100, 
+                 max_len=400, 
                  n_data=None,
-                 method='1_to_5',
+                 method='balanced',
                  ):
         
         
@@ -255,7 +255,7 @@ class create_dataset_binary():
             self.y = [1 if self.names[i] == self.names[j] else 0 for i, j in product(range(len(self.encoded_sentences)), range(len(self.encoded_sentences))) if i != j]
             self.X1 = [x[0] for x in self.X]
             self.X2 = [x[1] for x in self.X]  
-        elif self.method == '1_to_5':
+        elif self.method == 'balanced':
             # for each positive example, get 5 negative examples
 
             unique_names = list(set(self.names))
@@ -269,7 +269,7 @@ class create_dataset_binary():
                                      for i, j in product(range(len(self.encoded_sentences)), range(len(self.encoded_sentences)))\
                                           if i != j and self.names[i] != self.names[j] and self.names[i] == name]
                 # keep 5 random negative examples for each positive example
-                n_negatives = min(5*len(positive_examples), len(negative_examples))
+                n_negatives = min(len(positive_examples), len(negative_examples))
                 negative_examples = random.sample(negative_examples, n_negatives)
                 self.X += positive_examples + negative_examples
                 self.y += [1] * len(positive_examples) + [0] * len(negative_examples)
@@ -311,8 +311,12 @@ class create_dataset_binary():
         torch.save(val_y, folder + '/val_y.pt')
 
 
+import argparse
+parser = argparse.ArgumentParser()
+parser.add_argument('--save_folder', type=str, default='../dataset/training_binary_100') #'../dataset/training_binary_100'
+args = parser.parse_args()
 if __name__ == "__main__":
     print ('Creating dataset...')
     ds = create_dataset_binary()
     print ('Saving dataset...')
-    ds.save()
+    ds.save(args.save_folder)

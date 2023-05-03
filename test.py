@@ -36,8 +36,8 @@ from Classifier import classifier
 import argparse
 parser = argparse.ArgumentParser(description='training')
 parser.add_argument('--batch_size', type=int, default=256, help='batch size (default: 128)')
-parser.add_argument('--save_dir', type=str, default='checkpoints', help='directory to save checkpoints (default: checkpoints/pointnet)')
-parser.add_argument('--ndata', type=int, default=5000, help='number of data to train (default: None)')
+parser.add_argument('--save_dir', type=str, default='checkpoints2', help='directory to save checkpoints (default: checkpoints/pointnet)')
+parser.add_argument('--ndata', type=int, default=10000, help='number of data to train (default: None)')
 parser.add_argument('--data_path', type=str, default='dataset/training_binary', help='path to data')
 
 args = parser.parse_args()
@@ -107,7 +107,6 @@ def main(
         'train': r_train,
         'test': r_test,
     }     
-        
 
     for d, r in results.items():
         results = r['metrics']

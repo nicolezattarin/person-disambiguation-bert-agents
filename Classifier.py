@@ -26,6 +26,7 @@ class classifier ():
             start_epoch = 0,
             save_every = 10,
             early_stopping = None,
+            scheduler = None
             ):
         """
         Train the model
@@ -130,6 +131,8 @@ class classifier ():
 
                 # Update the weights
                 self.optimizer.step()
+                if scheduler is not None:
+                    scheduler.step()
 
                 # Save train loss for this batch
                 train_loss.append(loss.detach().cpu().numpy())
