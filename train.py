@@ -47,8 +47,8 @@ def main (
     
     print (f"Loading dataset...")
     # Load the dataset into a pandas dataframe.
-    train_dataset = dataset_binary(dataset='train', folder='dataset/training_binary', ndata=ndata)
-    val_dataset = dataset_binary(dataset='val', folder='dataset/training_binary', ndata=int(0.2*ndata))
+    train_dataset = dataset_binary(dataset='train', folder='dataset/training_binary_100', ndata=ndata)
+    val_dataset = dataset_binary(dataset='val', folder='dataset/training_binary_100', ndata=int(0.2*ndata))
 
     # save dataset subsample 
     train_dataset.save_dataset('dataset/training_binary', 'train_subsample')
@@ -76,13 +76,18 @@ def main (
     print (f"Model loaded.")
 
     print (f"Training...")
-    optimizer = Adam(model.parameters(),
-                    lr = learning_rate, # args.learning_rate - default is 5e-5, our notebook had 2e-5   
-                    weight_decay = 1e-5
-                    )
+    # optimizer = Adam(model.parameters(),
+    #                 lr = learning_rate, # args.learning_rate - default is 5e-5, our notebook had 2e-5   
+    #                 weight_decay = 
+    #                 )
+    optimizer = torch.optim.AdamW(model.parameters(), lr=learning_rate)
+
     num_training_steps = epochs * len(train_dataloader)
-    scheduler = get_scheduler(name="cosine_with_restarts", optimizer=optimizer, 
-                            num_warmup_steps=200, num_training_steps=num_training_steps)
+    scheduler = None 
+    # get_scheduler(name="linear",
+    #                         optimizer=optimizer, 
+    #                         num_warmup_steps=(num_training_steps//10),
+    #                         num_training_steps=num_training_steps)
     criterion = nn.CrossEntropyLoss()
 
     # classifier
@@ -118,12 +123,12 @@ if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser()
     parser.add_argument('--epochs', type=int, default=10)
-    parser.add_argument('--batch_size', type=int, default=2)
+    parser.add_argument('--batch_size', type=int, default=4)
     parser.add_argument('--learning_rate', type=float, default=1e-5)
     parser.add_argument('--eps', type=float, default=1e-8)
     parser.add_argument('--dropout', type=float, default=0.5)
     parser.add_argument('--save_dir', type=str, default='checkpoints2')
-    parser.add_argument('--ndata', type=int, default=20000)
+    parser.add_argument('--ndata', type=int, default=5000)
     args = parser.parse_args()
 
     main(**vars(args))

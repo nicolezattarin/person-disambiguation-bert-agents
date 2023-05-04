@@ -54,8 +54,8 @@ if __name__ == "__main__":
     # print (x.values())
     # print (get_person_name(x))
 
-    # do it in bunches of 10k
-    ranging = range(0, len(df), 10000)
-    for i in tqdm(ranging):
-        named = name_entity_recognition(df.iloc[i:i+10000])
-        named.to_pickle(f"data/named_{i}.pkl")
+    # # do it in bunches of 10k
+    # ranging = range(0, len(df), 10000)
+    # for i in tqdm(ranging):
+    #     named = name_entity_recognition(df.iloc[i:i+10000])
+    #     named.to_pickle(f"data/named/named_{i}.pkl")
