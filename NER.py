@@ -3,7 +3,8 @@ import spacy
 import pandas as pd
 from tqdm import tqdm
 nlp = spacy.load("en_core_web_sm")
-
+import glob
+import os
 def get_ner(text):
     doc = nlp(text)
     ent = {doc.ents[i].text: doc.ents[i].label_ for i in range(len(doc.ents))}
@@ -43,16 +44,26 @@ def name_entity_recognition(df):
 
 
 if __name__ == "__main__":
+    # get already named data
+    done = glob.glob("data/named/named_*.pkl")
+    done = [int(file.split('named_')[1].split('.pkl')[0]) for file in done]
 
-    # load data
-    df = pd.read_pickle("data/clean_data.pkl")
+    # merge every file of the form person-disambiguation/data/parsed/data_30000_40000.pkl
+    files = glob.glob("data/parsed/data_*.pkl")
+    files.sort()
 
+    # create dir for named data\
+    if not os.path.exists("data/named"):
+        os.makedirs("data/named")
 
-    # # test
-    # print (df.head())
-    # x = get_ner(df.iloc[4]["body"])
-    # print (x.values())
-    # print (get_person_name(x))
+    for i, file in enumerate(files):
+        name_file = file.split('data_')[1].split('.pkl')[0] 
+        if int(name_file) in done:
+            continue
+        print (f"Processing file {i}, {file}")
+        df = pd.read_pickle(file).reset_index(drop=True)
+        named = name_entity_recognition(df)
+        named.to_pickle(f"data/named/named_{name_file}.pkl")
 
     # # do it in bunches of 10k
     # ranging = range(0, len(df), 10000)

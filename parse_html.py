@@ -94,14 +94,17 @@ def main(
     # test
     # parse_html("data/nyt_corpus/data/unzipped/2004/02/01/1555154.xml")
 
-    df = pd.DataFrame()
+    
     all_files = glob.glob("data/unzipped/*/*/*/*.xml")
-    file_range = (0,10000)
+    delta = 10000
+    file_range = (200000, 200000+delta)
 
     if not os.path.exists("data/parsed"):
         os.makedirs("data/parsed")
 
     while file_range[1] < len(all_files):
+        print (f"Processing files {file_range[0]} to {file_range[1]} out of {len(all_files)}")
+        df = pd.DataFrame()
         perc_error = 0
         files = all_files[file_range[0]:file_range[1]]
         for file in tqdm.tqdm(files):
@@ -111,7 +114,7 @@ def main(
                 perc_error += 1
         df.to_pickle(f"data/parsed/data_{file_range[0]}_{file_range[1]}.pkl")
         print (f"Error with {perc_error/len(files)*100}% of files")
-        file_range = (file_range[1], file_range[1]+10000)
+        file_range = (file_range[1], file_range[1]+delta)
 
 
     ############################################
@@ -136,7 +139,7 @@ def main(
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser()
-    parser.add_argument("--unzip", type=bool, default=True)
+    parser.add_argument("--unzip", type=bool, default=False)
     parser.add_argument("--merge", type=bool, default=True)
     args = parser.parse_args()
 

@@ -2,6 +2,9 @@ import pandas as pd
 import numpy as np
 from tqdm import tqdm
 import os
+import re
+import glob
+
 
 regex_delete = [
             r"semi[a-zA-Z]+",
@@ -345,141 +348,139 @@ regex_delete = [
             r'^language[a-z]{0,} ',
 
         ]
-
-def main(N):
-    df = pd.read_pickle("data/actual_names.pkl").reset_index(drop=True)
-
-    # mask 
-    def is_valid(name):
-        # at leat 2 words
-        non_dotted = name.replace(".", "")
-        lengths = np.array([len(w) for w in non_dotted.split()])
-        nchars = len(non_dotted)
-
-        cannot_contain = [
-            ' the ', 'company', 'account', 'united states', 'absolutely','abbado',
-            'accompanistmiss', 'accommodationsin', 'accardi', 'acknowledge', 'added'
-            ]
-
-        if len(name.split()) < 2:
-            return False
-        # if only spaced letters or letters with a dot
-        elif np.all(lengths <= 2):
-            return False
-        elif nchars > 30:
-            return False
-        elif re.search(r"-", name):
-            return False
-        # if contains cannot_contain
-        elif any([c in name for c in cannot_contain]):
-            return False
-        
+ # mask 
+def is_valid(name):
+    # at leat 2 words
+    non_dotted = name.replace(".", "")
+    lengths = np.array([len(w) for w in non_dotted.split()])
+    nchars = len(non_dotted)
+    # one and only one upper case per word
+    for word in non_dotted.split():
+        if word.isupper():
+            return False # all upper case
+        elif word[0].isupper() and word[1:].islower():
+            continue
         else:
-            return True
+            return False
 
-    def all_names (df):
-        all_names = df["clean_name"].unique()
-        # save in txt
-        with open("data/all_names.txt", "w") as f:
-            for name in all_names:
-                f.write(name + "\n")
-        return df 
+    if len(name.split()) < 2:
+        return False
+    # if only spaced letters or letters with a dot
+    elif np.all(lengths <= 2):
+        return False
+    elif nchars > 30:
+        return False  
+    else:
+        return True
 
-    # cleaning
-    # remove "'s" jr. sr. etc, and everything with dash + something
-    import re
-    def clean_name(name):
-        # special chars:
-        special_chars  = ['"', "''", "'s", '$', ',', '&', ':', ')', '^', 'nan', '=', '*',
-                            '%', '/', '[', ']', '(', '?', ';', '!', '+', '#', 'said']
+def all_names (df):
+    all_names = df["clean_name"].unique()
+    # save in txt
+    with open("data/all_names.txt", "w") as f:
+        for name in all_names:
+            f.write(name + "\n")
+    return df 
+
+def clean_name(name):
+    # special chars:
+    special_chars  = ['"', "''", "'s", '$', ',', '&', ':', ')', '^', 'nan', '=', '*',
+                        '%', '/', '[', ']', '(', '?', ';', '!', '+', '#', ]
 
 
-        for char in special_chars:
-            name = name.replace(char, " ")
+    for char in special_chars:
+        name = name.replace(char, " ")
 
-        regex_space = [
-            r"\d+",
-        ]
-        for r in regex_space:
-            name = re.sub(r, " ", name)
-        # dot between two letters should be a space
-        name = re.sub(r"([a-zA-Z])\.([a-zA-Z])", r"\1 \2", name)
-        name = name.strip(".").strip()
+    regex_space = [
+        r"\d+",
+    ]
+    for r in regex_space:
+        name = re.sub(r, " ", name)
+    # dot between two letters should be a space
+    name = re.sub(r"([a-zA-Z])\.([a-zA-Z])", r"\1 \2", name)
+    name = name.strip(".").strip()
+    
+    # remove titles and honorifics
+    to_remove = [r"jr\.?|sr\.?|senior\.?|Jr\.?|Sr\.?|Senior\.?",
+                 r"mr\.?|ms\.?|mrs\.?|miss\.?|Mr\.?|Ms\.?|Mrs\.?|Miss\.?",
+                    r"dr\.?|Dr\.?", 
+                    r"prof\.?|Prof\.?",
+                    r"pres\.?|Pres\.?",
+                    r"gov\.?|Gov\.?",
+    ]
+    for r in to_remove:
+        name = re.sub(r, "", name)
+
+    # dots at the beginning
+    name = name.strip(".").strip()
+
+    return name
+
+from itertools import chain, combinations
+def powerset(iterable):
+    s = list(iterable)
+    l = list(chain.from_iterable(combinations(s, r) for r in range(len(s)+1)))
+    # remove empty tuple
+    l.pop(0)
+    # merge content of tuples
+    l = [' '.join(tup) for tup in l]
+    return l
+
+def main(merge):
+    ############################
+    #   merge
+    ############################
+    if merge:
+        names = glob.glob("data/named/named_*.pkl")
+        names.sort()
+        df = pd.DataFrame()
+        for i, name in enumerate(names):
+            df = pd.concat([df, pd.read_pickle(name)])
+            print (f"Processing file {i}, {name}")
         
-        for r in regex_delete:
-            name = re.sub(r, "", name)
-        
-        # dots at the beginning
-        name = name.strip(".").strip()
-
-        return name
+        df = df.reset_index(drop=True)
+        df.to_pickle("data/named_merged.pkl")
+    else:
+        df = pd.read_pickle("data/named_merged.pkl")
 
     ############################
     # clean names
     ############################
     tqdm.pandas()
     # clean names
-    df["clean_name"] = df["actual_name"].progress_apply(lambda x: clean_name(x))
+    print ("Cleaning names")
+    df["clean_name"] = df["person_name"].progress_apply(lambda x: clean_name(x))
 
     # valid names
+    print ("Finding valid names")
     mask = df["clean_name"].progress_apply(lambda x: is_valid(x))
-
-    # sort by person name
-    df = df.sort_values(by=["clean_name"])
     df = df[mask].reset_index(drop=True)
-
     df = all_names(df)
 
 
     ############################
     # mask names
     ############################
-    
-    df["masked_body"] = df.apply(lambda x: x["body"].replace(x["actual_name"], "[NAME]"), axis=1)
-
+    # mask the name and any subset of the name
+    print ("Masking names")
+    df["masked_body"] = df.apply(lambda x: x["body"].replace(x["person_name"], "[NAME]"), axis=1)
+    # mask any subset of the name if still present, length from 1 to len(name)-1
+    print ("Finding subsets")
+    subsets = df["person_name"].progress_apply(lambda x: powerset(x.split()))
+    print ("Masking subsets")
+    for i, subset in tqdm(enumerate(subsets)):
+        for sub in subset:
+            df.loc[i, "masked_body"] = df.loc[i, "masked_body"].replace(sub, "[NAME]")
+    print ("Saving")
+    # remove duplicates
     df.drop_duplicates(subset=["clean_name", "masked_body"], inplace=True)
     df.to_pickle("data/masked_names.pkl")
 
-
-    #####################
-    # reduce
-    #####################
-
-    df = pd.read_pickle("data/masked_names.pkl")
-    single_articles = df.drop_duplicates(subset=["clean_name", "body"], keep="first")
-    name_counts = single_articles["clean_name"].value_counts()
-
-    with open("data/name_counts.txt", "w") as f:
-        for name, count in name_counts.items():
-            f.write(f"{name}\t{count}\n")
-            
-
-    # top N names
-    top_names = name_counts[:N].index
-    reduced_df = single_articles[single_articles["clean_name"].isin(top_names)].reset_index(drop=True)
-
-    # at least 2 occurences
-    names = reduced_df["clean_name"]
-    names = [n.strip() for n in names]
-    bodies = reduced_df["masked_body"]
-
-    # save
-    if not os.path.exists("data/reduced"):
-        os.makedirs("data/reduced")
-
-    with open("data/reduced/bodies.txt", "w") as f:
-        for body in bodies:
-            f.write(body + "\n")
-
-    with open("data/reduced/names.txt", "w") as f:
-        for name in names:
-            f.write(name + "\n")
 
 
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser()
-    parser.add_argument("--N", type=int, default=30, help="number of names to keep")
+    parser.add_argument("--merge", type=bool, default=False, help="merge all the named files")
     args = parser.parse_args()
 
-    main(args.N)
+    main(args.merge)
