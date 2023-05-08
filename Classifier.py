@@ -10,11 +10,12 @@ import pandas as pd
 from sklearn.metrics import  recall_score, precision_score, f1_score, accuracy_score
 
 class classifier ():
-    def __init__(self, model = None, device = 'cpu'):
+    def __init__(self, model = None, device = 'cpu', model_type=None):
         torch.manual_seed(0)
         self.device = device
         self.Net = model
         self.Net.to(device)
+        self.model_type = model_type
 
     def train(self,
             train_dataloader, 
@@ -108,13 +109,19 @@ class classifier ():
             self.Net.train() # Training mode (e.g. enable dropout, batchnorm updates,...)
             print ("TRAINING")
             for sample_batched in tqdm(train_dataloader):
-                # Move data to device
-                x1_batch = sample_batched[0].to(self.device)
-                x2_batch = sample_batched[1].to(self.device)
-                label_batch = sample_batched[2].to(self.device)
+                if self.model_type == 'lstm':
+                    # Move data to device
+                    x1_batch = sample_batched[0].to(self.device)
+                    x2_batch = sample_batched[1].to(self.device)
+                    label_batch = sample_batched[2].to(self.device)
+                    # Forward pass
+                    out = self.Net(x1_batch, x2_batch)
 
-                # Forward pass
-                out = self.Net(x1_batch, x2_batch)
+                elif self.model_type == 'bert':
+                    x1_batch = sample_batched[0].to(self.device)
+                    label_batch = sample_batched[1].to(self.device)
+                    # Forward pass
+                    out = self.Net(x1_batch)
 
                 # Compute loss
                 # labels are int values, so we need to convert them to long
@@ -122,7 +129,6 @@ class classifier ():
                     label_batch = label_batch.long()
 
                 loss = self.loss_fn(out, label_batch)
-                label_loss = loss
                 loss = loss.mean()
             
                 # Backpropagation
@@ -150,13 +156,19 @@ class classifier ():
             with torch.no_grad(): # Disable gradient tracking
                 print ("TESTING")
                 for sample_batched in tqdm(val_dataloader):
-                    # Move data to device
-                    x1_batch = sample_batched[0].to(self.device)
-                    x2_batch = sample_batched[1].to(self.device)
-                    label_batch = sample_batched[2].to(self.device)
+                    if self.model_type == 'lstm':
+                        # Move data to device
+                        x1_batch = sample_batched[0].to(self.device)
+                        x2_batch = sample_batched[1].to(self.device)
+                        label_batch = sample_batched[2].to(self.device)
+                        # Forward pass
+                        out = self.Net(x1_batch, x2_batch)
 
-                    # Forward pass
-                    out = self.Net(x1_batch,x2_batch)
+                    elif self.model_type == 'bert':
+                        x1_batch = sample_batched[0].to(self.device)
+                        label_batch = sample_batched[1].to(self.device)
+                        # Forward pass
+                        out = self.Net(x1_batch)
 
                     # Compute loss cross entropy
                     if label_batch.dtype in [torch.int64, torch.int32]:

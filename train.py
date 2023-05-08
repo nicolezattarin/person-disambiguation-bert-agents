@@ -47,16 +47,17 @@ def main (
     dropout = 0.5,
     save_dir = 'checkpoints',
     ndata = 1000,
+    model_type = 'bert'
 ):
-    DATA_PATH = "dataset/training_binary/lstm"
+    DATA_PATH = "dataset/training_binary/bert"
     print (f"Loading dataset...")
     # Load the dataset into a pandas dataframe.
     if ndata is not None:
         ndata_test = int(0.2*ndata)
     else:
         ndata_test = None
-    train_dataset = dataset_binary(dataset='train', folder=DATA_PATH, ndata=ndata)
-    val_dataset = dataset_binary(dataset='val', folder=DATA_PATH, ndata=ndata_test)
+    train_dataset = dataset_binary(dataset='train', folder=DATA_PATH, ndata=ndata, model=model_type)
+    val_dataset = dataset_binary(dataset='val', folder=DATA_PATH, ndata=ndata_test, model=model_type)
 
     # print label distribution
     print ("Label distribution in train dataset")
@@ -91,21 +92,24 @@ def main (
     hidden_size = 100
     nlayers = 5
 
-    # model = LSTMmodel(dropout=dropout, 
-    #                         embedding_size=embedding_size,
-    #                         hidden_size=hidden_size,
-    #                         nlayers=nlayers
-    #                         )
+    if model_type == 'lstm':
+        print ("Using LSTM model")
+        model = LSTMmodel(dropout=dropout, 
+                                embedding_size=embedding_size,
+                                hidden_size=hidden_size,
+                                nlayers=nlayers
+                                )
 
-    # metadata = ModelMetaDataLSTM(
-    #                             embedding_size=embedding_size,
-    #                             hidden_size=hidden_size,
-    #                             dropout=dropout,
-    #                             nlayers=nlayers,
-    #                             )
-    # metadata.save(os.path.join(save_dir, 'metadata.json'))
-
-    model = BiBertModel(dropout=dropout)
+        metadata = ModelMetaDataLSTM(
+                                    embedding_size=embedding_size,
+                                    hidden_size=hidden_size,
+                                    dropout=dropout,
+                                    nlayers=nlayers,
+                                    )
+        metadata.save(os.path.join(save_dir, 'metadata.json'))
+    elif model_type == 'bert':
+        print ("Using BERT model")
+        model = BiBertModel(dropout=dropout)
 
     #  device
     device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
@@ -131,7 +135,7 @@ def main (
     criterion = nn.CrossEntropyLoss()
 
     # classifier
-    clf = classifier(model, device=device)
+    clf = classifier(model, device=device, model_type=model_type)
 
     # train or test
     print ("Starting training")
@@ -163,12 +167,13 @@ if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser()
     parser.add_argument('--epochs', type=int, default=100)
-    parser.add_argument('--batch_size', type=int, default=128)
+    parser.add_argument('--batch_size', type=int, default=4)
     parser.add_argument('--learning_rate', type=float, default=1e-5)
     parser.add_argument('--eps', type=float, default=1e-8)
     parser.add_argument('--dropout', type=float, default=0.5)
     parser.add_argument('--save_dir', type=str, default='checkpoints2')
     parser.add_argument('--ndata', type=int, default=None)
+    parser.add_argument('--model_type', type=str, default='bert')
     args = parser.parse_args()
 
     main(**vars(args))

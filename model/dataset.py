@@ -43,45 +43,72 @@ class dataset_binary(Dataset):
                 folder='../dataset/training_binary', 
                 dataset='train', 
                 ndata=None, 
-                shuffle=True
+                shuffle=True,
+                model=None
                 ):
 
         self.folder = folder
         self.dataset = dataset
         self.ndata = ndata
+        self.model = model
         self.X1 = None
         self.X2 = None
+        self.X = None
         self.y = None
         self.shuffle = shuffle
         self.load_data()
 
     def load_data(self):
-        self.X1 = torch.load(os.path.join(self.folder, self.dataset + '_X1.pt'))
-        self.X2 = torch.load(os.path.join(self.folder, self.dataset + '_X2.pt'))
+        if self.model == 'lstm':
+            self.X1 = torch.load(os.path.join(self.folder, self.dataset + '_X1.pt'))
+            self.X2 = torch.load(os.path.join(self.folder, self.dataset + '_X2.pt'))
+        elif self.model == 'bert':
+            self.X = torch.load(os.path.join(self.folder, self.dataset + '_X.pt'))
+        else:
+            raise Exception("Model not specified")
         self.y = torch.load(os.path.join(self.folder, self.dataset + '_y.pt'))
+
         # shuffle
         if self.shuffle:
             from sklearn.utils import shuffle
-            self.X1, self.X2, self.y = shuffle(self.X1, self.X2, self.y)
-           
+            if self.model == 'lstm':
+                self.X1, self.X2, self.y = shuffle(self.X1, self.X2, self.y)
+            elif self.model == 'bert':
+                self.X, self.y = shuffle(self.X, self.y)
+
         # ndata cut
         if self.ndata is not None:
-            self.X1 = self.X1[:self.ndata]
-            self.X2 = self.X2[:self.ndata]
+            if self.model == 'lstm':
+                self.X1 = self.X1[:self.ndata]
+                self.X2 = self.X2[:self.ndata]
+            elif self.model == 'bert':
+                self.X = self.X[:self.ndata]
+            else: raise Exception("Model not specified")
             self.y = self.y[:self.ndata]
 
     def __len__(self):
-        return len(self.X1)
+        return len(self.y)
 
     def __getitem__(self, item):
-        return [torch.tensor(self.X1[item], dtype=torch.long), 
-                torch.tensor(self.X2[item], dtype=torch.long),
-                torch.tensor(self.y[item], dtype=torch.long)]
+        if self.model == 'lstm':
+            return [torch.tensor(self.X1[item], dtype=torch.int64), 
+                    torch.tensor(self.X2[item], dtype=torch.int64),
+                    torch.tensor(self.y[item], dtype=torch.int64)]
+        elif self.model == 'bert':
+            return [torch.tensor(self.X[item], dtype=torch.int64),
+                    torch.tensor(self.y[item], dtype=torch.int64)]
+        else:
+            raise Exception("Model not specified")
     
 
     def save_dataset(self, path, filename):
-        torch.save(self.X1, os.path.join(path, filename + '_X1.pt'))
-        torch.save(self.X2, os.path.join(path, filename + '_X2.pt'))
+        if self.model == 'lstm':
+            torch.save(self.X1, os.path.join(path, filename + '_X1.pt'))
+            torch.save(self.X2, os.path.join(path, filename + '_X2.pt'))
+
+        elif self.model == 'bert':
+            torch.save(self.X, os.path.join(path, filename + '_X.pt'))
+
         torch.save(self.y, os.path.join(path, filename + '_y.pt'))
         print ("Dataset saved to {}".format(path))
 

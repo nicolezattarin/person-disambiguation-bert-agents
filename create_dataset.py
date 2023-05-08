@@ -26,7 +26,7 @@ class create_dataset_binary():
 
     def __init__(self, 
                  model='lstm',
-                 folder='../data/reduced', 
+                 folder='data/reduced', 
                  split=0.8, 
                  max_len=200, 
                  n_data=None,
@@ -58,28 +58,19 @@ class create_dataset_binary():
         print ('Loading data...')
         self.load_data()
         print (f'loaded {len(self.sentences)} sentences')
-        if self.model == 'lstm':
-            print ('Encoding...')
-            self.encode()
-            print ('Cutting...')
-            self.cut()
-            print ('Padding...')
-            self.pad()
-            print ('Creating pairs and labels...')
-            self.create_pairs_LSTM()
-        elif self.model == 'bert':
-            print ('Encoding...')
-            self.encode()
-            print ('Cutting...')
-            self.cut()
-            print ("Creating pairs and labels...")
-            self.create_pairs_BERT()
+
+        print ('Encoding...')
+        self.encode()
+        print ('Cutting...')
+        self.cut()
+        print ('Padding...')
+        self.pad()
+        print ('Creating pairs and labels...')
+        self.create_pairs()
+
+        if self.model == 'bert':
             print ("Merging sentences...")
             self.merge_sentences()
-            print ("Padding...")
-            self.pad()
-            
-    
         print ('Done!')
 
         # print data stats
@@ -92,7 +83,6 @@ class create_dataset_binary():
         print (f"Number of labels 0: {len(self.y) - sum(self.y)}")
 
 
-        
     def load_data(self):
         with open(self.folder + '/bodies.txt', 'r') as f:
             for i, line in enumerate(f):
@@ -152,25 +142,39 @@ class create_dataset_binary():
                 ids = ids[mask_pos - max_len // 2:mask_pos + max_len // 2]
             self.encoded_sentences[i] = ids
 
-
     def cut(self):
         if self.model == 'lstm':
             self._cut(self.max_len)
             
         elif self.model == 'bert':
-            max_len = self.max_len // 2
+            additional_tokens = 3 # [CLS], [SEP], [SEP]
+            max_len = (self.max_len - additional_tokens)// 2 
             self._cut(max_len)
 
-
-    def pad_LSTM(self):
+    def _pad_LSTM(self):
         # pad to max_len
         # pad token
         pad_token = self.tokenizer.convert_tokens_to_ids("[PAD]")
         for i, ids in enumerate(self.encoded_sentences):
             self.encoded_sentences[i] = ids + [pad_token] * (self.max_len - len(ids))
 
+    def _pad_BERT(self):
+        # padding is performed 
+        additional_tokens = 3 # [CLS], [SEP], [SEP]
+        max_len = (self.max_len - additional_tokens) // 2
+
+        # pad token
+        pad_token = self.tokenizer.convert_tokens_to_ids("[PAD]")
+        for i, ids in enumerate(self.encoded_sentences):
+            self.encoded_sentences[i] = ids + [pad_token] * (max_len - len(ids))
+
+    def pad (self):
+        if self.model == 'lstm':
+            self._pad_LSTM()
+        elif self.model == 'bert':
+            self._pad_BERT()
     
-    def create_pairs_LSTM(self):
+    def _create_pairs_LSTM(self):
         """
         create the actual dataswet, which is made of (sentence1, sentence2, label)
         
@@ -214,7 +218,7 @@ class create_dataset_binary():
         else:
             raise ValueError(f"method must be one of ['all_vs_all', 'balanced'], got {self.method}")
 
-    def create_pairs_BERT(self):
+    def _create_pairs_BERT(self):
         from itertools import product
         if self.method == 'balanced':
             # for each positive example, get 5 negative examples
@@ -238,6 +242,15 @@ class create_dataset_binary():
             self.X1 = [x[0] for x in self.X]
             self.X2 = [x[1] for x in self.X]
 
+    def create_pairs(self):
+        if self.model == 'lstm':
+            self._create_pairs_LSTM()
+        elif self.model == 'bert':
+            self._create_pairs_BERT()
+        else:
+            raise ValueError(f"model must be one of ['lstm', 'bert'], got {self.model}")
+
+
     def merge_sentences(self):
         if self.model != "bert":
             raise ValueError("merge_sentences is only available for bert")
@@ -249,7 +262,6 @@ class create_dataset_binary():
         for i in range(len(self.X1)):
             self.X.append([cls_token_id] + self.X1[i] + [sep_token_id] + self.X2[i] + [sep_token_id])
         self.X = torch.tensor(self.X, dtype=torch.long)
-
 
 
     def save (self, folder='../dataset/training_binary',):
@@ -296,7 +308,29 @@ class create_dataset_binary():
         folder = os.path.join(folder, 'bert')
         if not os.path.exists(folder):
             os.makedirs(folder)
-        raise NotImplementedError
+        # everything is in self.X and self.y
+        # split into train, test and validation
+        train_size = int(self.split * len(self.X))
+        test_size = (len(self.X) - train_size) // 2
+
+        train_X = self.X[:train_size]
+        train_y = self.y[:train_size]
+
+        test_X = self.X[train_size:train_size + test_size]
+        test_y = self.y[train_size:train_size + test_size]
+
+        val_X = self.X[train_size + test_size:]
+        val_y = self.y[train_size + test_size:]
+
+        # save
+        torch.save(train_X, folder + '/train_X.pt')
+        torch.save(train_y, folder + '/train_y.pt')
+
+        torch.save(test_X, folder + '/test_X.pt')
+        torch.save(test_y, folder + '/test_y.pt')
+
+        torch.save(val_X, folder + '/val_X.pt')
+        torch.save(val_y, folder + '/val_y.pt')
 
 import argparse
 parser = argparse.ArgumentParser()

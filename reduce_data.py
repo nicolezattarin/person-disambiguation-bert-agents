@@ -54,15 +54,6 @@ NAME_LIST = [
     "David Trimble",
     "Richard Gephardt",
     "Lillian Hellman",
-    "Patricia Schroeder",
-    "David Frost",
-    "Robert Duvall",
-    "Gary Kasparov",
-    "Chen Shui-bian",
-    "Herbie Hancock",
-    "Peter Brook",
-    "Winslow Homer",
-    "Mullah Muhammad Omar",
     "John Guare",
     "John Rocker",
     "Roberta Smith",
@@ -95,7 +86,7 @@ if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser()
     parser.add_argument("--N", type=int, default=30, help="number of names to keep")
-    parser.add_argument("--articles_per_person", type=int, default=20, help="number of articles per person")
+    parser.add_argument("--articles_per_person", type=int, default=40, help="number of articles per person")
     args = parser.parse_args()
 
     main(args.N, args.articles_per_person)
