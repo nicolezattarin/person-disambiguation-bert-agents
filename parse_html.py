@@ -139,8 +139,8 @@ def main(
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser()
-    parser.add_argument("--unzip", type=bool, default=False)
-    parser.add_argument("--merge", type=bool, default=True)
+    parser.add_argument("--unzip", action="store_true", default=False)
+    parser.add_argument("--merge", action="store_true", default=False)
     args = parser.parse_args()
 
     main(

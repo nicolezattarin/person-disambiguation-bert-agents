@@ -1,2 +1,4 @@
 from . import dataset
-from . import model
+from . import BERTmodel
+from . import LSTMmodel
+from . import ModelMetaData

@@ -34,7 +34,8 @@ class dataset_text_name(Dataset):
         return len(self.X)
 
     def __getitem__(self, item):
-        return [torch.tensor(self.X[item], dtype=torch.long), torch.tensor(self.y[item], dtype=torch.long)]
+        return [torch.tensor(self.X[item], dtype=torch.int64),
+                 torch.tensor(self.y[item], dtype=torch.int64)]
 
 
 class dataset_binary(Dataset):
