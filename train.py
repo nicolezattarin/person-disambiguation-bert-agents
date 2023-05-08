@@ -11,9 +11,13 @@ import numpy as np
 from tqdm import tqdm
 
 from model.dataset import dataset_binary
-from model.model import BiBertModel
+from model.BERTmodel import BiBertModel
+from model.LSTMmodel import LSTMmodel,SiameseLSTMmodel
+from model.ModelMetaData import ModelMetaDataLSTM
 from EarlyStopping import EarlyStopping
 from Classifier import classifier
+
+
 
 # silent tensorflow warning
 import warnings
@@ -38,23 +42,34 @@ def format_time(elapsed):
 def main (
     epochs = 4,
     batch_size = 32,
-    learning_rate = 2e-5,
+    learning_rate = 4e-4,
     eps = 1e-8,
     dropout = 0.5,
     save_dir = 'checkpoints',
     ndata = 1000,
 ):
-    
+    DATA_PATH = "dataset/training_binary/lstm"
     print (f"Loading dataset...")
     # Load the dataset into a pandas dataframe.
-    train_dataset = dataset_binary(dataset='train', folder='dataset/training_binary_100', ndata=ndata)
-    val_dataset = dataset_binary(dataset='val', folder='dataset/training_binary_100', ndata=int(0.2*ndata))
+    if ndata is not None:
+        ndata_test = int(0.2*ndata)
+    else:
+        ndata_test = None
+    train_dataset = dataset_binary(dataset='train', folder=DATA_PATH, ndata=ndata)
+    val_dataset = dataset_binary(dataset='val', folder=DATA_PATH, ndata=ndata_test)
+
+    # print label distribution
+    print ("Label distribution in train dataset")
+    print ("label 0: ", sum(np.array(train_dataset.y)==0))
+    print ("label 1: ", sum(np.array(train_dataset.y)==1))
+    print ("Label distribution in val dataset")
+    print ("label 0: ", sum(np.array(val_dataset.y)==0))
+    print ("label 1: ", sum(np.array(val_dataset.y)==1))
 
     # save dataset subsample 
-    train_dataset.save_dataset('dataset/training_binary', 'train_subsample')
+    train_dataset.save_dataset(DATA_PATH, 'train_subsample')
 
-
-    print (f"Loaded {len(train_dataset)} training samples")
+    print (f"\nLoaded {len(train_dataset)} training samples")
     train_dataloader = DataLoader(
                                     train_dataset,
                                     sampler = RandomSampler(train_dataset),
@@ -67,27 +82,52 @@ def main (
                                     batch_size = batch_size
                                 )
 
-    print (f"Loading model...")
-    model = BiBertModel(dropout)
+
+    print (f"\nLoading model...")
+    ############################################
+    # Architecture
+    ############################################
+    embedding_size = 100
+    hidden_size = 100
+    nlayers = 5
+
+    # model = LSTMmodel(dropout=dropout, 
+    #                         embedding_size=embedding_size,
+    #                         hidden_size=hidden_size,
+    #                         nlayers=nlayers
+    #                         )
+
+    # metadata = ModelMetaDataLSTM(
+    #                             embedding_size=embedding_size,
+    #                             hidden_size=hidden_size,
+    #                             dropout=dropout,
+    #                             nlayers=nlayers,
+    #                             )
+    # metadata.save(os.path.join(save_dir, 'metadata.json'))
+
+    model = BiBertModel(dropout=dropout)
+
     #  device
     device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
-    print ("device = ", device)
+    print ("\ndevice = ", device)
     model.to(device)
-    print (f"Model loaded.")
+    print (f"\nModel loaded.")
 
-    print (f"Training...")
+    print (f"\nTraining...")
     # optimizer = Adam(model.parameters(),
     #                 lr = learning_rate, # args.learning_rate - default is 5e-5, our notebook had 2e-5   
-    #                 weight_decay = 
+    #                 weight_decay = 1e-5,
     #                 )
-    optimizer = torch.optim.AdamW(model.parameters(), lr=learning_rate)
+    optimizer = torch.optim.AdamW(model.parameters(), 
+                                  lr=learning_rate, 
+                                  eps=eps, 
+                                  weight_decay=1e-5)
 
     num_training_steps = epochs * len(train_dataloader)
-    scheduler = None 
-    # get_scheduler(name="linear",
-    #                         optimizer=optimizer, 
-    #                         num_warmup_steps=(num_training_steps//10),
-    #                         num_training_steps=num_training_steps)
+    scheduler = get_scheduler(name="linear",
+                            optimizer=optimizer, 
+                            num_warmup_steps=(num_training_steps//10),
+                            num_training_steps=num_training_steps)
     criterion = nn.CrossEntropyLoss()
 
     # classifier
@@ -122,13 +162,13 @@ if __name__ == "__main__":
 
     import argparse
     parser = argparse.ArgumentParser()
-    parser.add_argument('--epochs', type=int, default=10)
-    parser.add_argument('--batch_size', type=int, default=4)
+    parser.add_argument('--epochs', type=int, default=100)
+    parser.add_argument('--batch_size', type=int, default=128)
     parser.add_argument('--learning_rate', type=float, default=1e-5)
     parser.add_argument('--eps', type=float, default=1e-8)
     parser.add_argument('--dropout', type=float, default=0.5)
     parser.add_argument('--save_dir', type=str, default='checkpoints2')
-    parser.add_argument('--ndata', type=int, default=5000)
+    parser.add_argument('--ndata', type=int, default=None)
     args = parser.parse_args()
 
     main(**vars(args))

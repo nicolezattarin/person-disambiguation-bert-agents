@@ -476,11 +476,10 @@ def main(merge):
     df.to_pickle("data/masked_names.pkl")
 
 
-
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser()
-    parser.add_argument("--merge", type=bool, default=False, help="merge all the named files")
+    parser.add_argument("--merge", action="store_true", help="merge all named files")
     args = parser.parse_args()
 
     main(args.merge)
