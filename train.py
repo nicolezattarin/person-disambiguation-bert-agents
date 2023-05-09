@@ -49,11 +49,11 @@ def main (
     ndata = 1000,
     model_type = 'bert'
 ):
-    DATA_PATH = "dataset/training_binary/bert"
+    DATA_PATH = "dataset/training_binary/"+model_type
     print (f"Loading dataset...")
     # Load the dataset into a pandas dataframe.
     if ndata is not None:
-        ndata_test = int(0.2*ndata)
+        ndata_test = int(0.3*ndata)
     else:
         ndata_test = None
     train_dataset = dataset_binary(dataset='train', folder=DATA_PATH, ndata=ndata, model=model_type)
@@ -167,13 +167,13 @@ if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser()
     parser.add_argument('--epochs', type=int, default=100)
-    parser.add_argument('--batch_size', type=int, default=4)
-    parser.add_argument('--learning_rate', type=float, default=1e-5)
+    parser.add_argument('--batch_size', type=int, default=128)
+    parser.add_argument('--learning_rate', type=float, default=1e-4)
     parser.add_argument('--eps', type=float, default=1e-8)
     parser.add_argument('--dropout', type=float, default=0.5)
     parser.add_argument('--save_dir', type=str, default='checkpoints2')
     parser.add_argument('--ndata', type=int, default=None)
-    parser.add_argument('--model_type', type=str, default='bert')
+    parser.add_argument('--model_type', type=str, default='lstm')
     args = parser.parse_args()
 
     main(**vars(args))

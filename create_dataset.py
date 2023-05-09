@@ -334,7 +334,7 @@ class create_dataset_binary():
 
 import argparse
 parser = argparse.ArgumentParser()
-parser.add_argument('--save_folder', type=str, default='../dataset/training_binary') #'../dataset/training_binary_100'
+parser.add_argument('--save_folder', type=str, default='dataset/training_binary') #'../dataset/training_binary_100'
 parser.add_argument('--model', type=str, default='lstm', choices=['lstm', 'bert'])
 args = parser.parse_args()
 
