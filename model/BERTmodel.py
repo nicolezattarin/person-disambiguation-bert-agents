@@ -40,13 +40,20 @@ class BiBertModel(nn.Module):
         mask_positions = [ torch.where(input_ids[i] == self.mask_token_id)[0] for i in range(input_ids.shape[0]) ]
         # for each element in batch get the corresponding mask position (there is only one)
         # if len of mask_positions is 5, then there are 5 elements in batch. each element has one mask position
+
         out = []
         for i, mask_position in enumerate(mask_positions):
             # if there are more than one mask position, take the avg
-            if len(mask_position) > 1:
-                out.append(torch.mean(pooled_output[i, mask_position, :], dim=0))
+            if mask_position.shape[0] > 1:
+                avg = pooled_output[i, mask_position[0], :]
+                for j in range(1, mask_position.shape[0]):
+                    avg += pooled_output[i, mask_position[j], :]
+                avg = avg/mask_position.shape[0]
+                out.append(avg)
             else:
-                out.append(pooled_output[i, mask_position, :].squeeze(0))
+                token = pooled_output[i, mask_position, :]
+                out.append(token.squeeze(0))
+        
         pooled_output = torch.stack(out, dim=0)
         # print ("pooled_output.shape", pooled_output.shape)
     

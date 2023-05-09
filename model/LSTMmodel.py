@@ -55,10 +55,15 @@ class LSTMmodel(nn.Module):
         out1 = []
         for i, mask_position in enumerate(mask_positions):
             # if there are more than one mask position, take the avg
-            if len(mask_position) > 1:
-                out1.append(torch.mean(out[i, mask_position, :], dim=0))
+            if mask_position.shape[0] > 1:
+                avg = out[i, mask_position[0], :]
+                for j in range(1, mask_position.shape[0]):
+                    avg += out[i, mask_position[j], :]
+                avg = avg/mask_position.shape[0]
+                out1.append(avg)
             else:
-                out1.append(out[i, mask_position, :].squeeze(0))
+                token = out[i, mask_position, :]
+                out1.append(token.squeeze(0))
         out1 = torch.stack(out1, dim=0)
    
            # pooled_output1: (batch_size, hidden_size)
@@ -71,10 +76,15 @@ class LSTMmodel(nn.Module):
         out2 = []
         for i, mask_position in enumerate(mask_positions):
             # if there are more than one mask position, take the avg
-            if len(mask_position) > 1:
-                out2.append(torch.mean(out[i, mask_position, :], dim=0))
+            if mask_position.shape[0] > 1:
+                avg = out[i, mask_position[0], :]
+                for j in range(1, mask_position.shape[0]):
+                    avg += out[i, mask_position[j], :]
+                avg = avg/mask_position.shape[0]
+                out2.append(avg)
             else:
-                out2.append(out[i, mask_position, :].squeeze(0))
+                token = out[i, mask_position, :]
+                out2.append(token.squeeze(0))
         out2 = torch.stack(out2, dim=0)
 
         # bilinear
@@ -126,18 +136,27 @@ class SiameseLSTMmodel(nn.Module):
         out, (ht, ct) = self.lstm(emb) # out = (batch_size, seq_len, hidden_size*2)
         out = self.dropout(out)
         out = self.bn(out)
-        out = (out[:,:,self.hidden_size:] + out[:,:,self.hidden_size:2*self.hidden_size])/2
+        out = (out[:,:,self.hidden_size:] + out[:,:,self.hidden_size:2*self.hidden_size])/2 # out = (batch_size, seq_len, hidden_size)
         mask_positions = [ torch.where(input_ids1[i] == self.mask_token_id)[0] for i in range(input_ids1.shape[0]) ]
         # for each element in batch get the corresponding mask position (there is only one)
         # if len of mask_positions is 5, then there are 5 elements in batch. each element has one mask position
+        
+        # print ("mask_positions = ", mask_positions[0].shape[0])
+        # print ("out.shape = ", out.shape)
         out1 = []
         for i, mask_position in enumerate(mask_positions):
             # if there are more than one mask position, take the avg
-            if len(mask_position) > 1:
-                out1.append(torch.mean(out[i, mask_position, :], dim=0))
+            if mask_position.shape[0] > 1:
+                avg = out[i, mask_position[0], :]
+                for j in range(1, mask_position.shape[0]):
+                    avg += out[i, mask_position[j], :]
+                avg = avg/mask_position.shape[0]
+                out1.append(avg)
             else:
-                out1.append(out[i, mask_position, :].squeeze(0))
+                token = out[i, mask_position, :]
+                out1.append(token.squeeze(0))
         out1 = torch.stack(out1, dim=0)
+
         return out1
     
     def forward (self, input_ids1, input_ids2):       
@@ -164,13 +183,13 @@ if __name__ == "__main__":
     
     from dataset import dataset_binary
     DATA_PATH = "../dataset/training_binary/lstm" 
-    data = dataset_binary(dataset='train', folder=DATA_PATH, ndata=10)
+    data = dataset_binary(dataset='train', folder=DATA_PATH, ndata=10, model='lstm')
 
     from torch.utils.data import DataLoader
     train_dataloader = DataLoader(
                                     data,
                                     shuffle=True,
-                                    batch_size=1,
+                                    batch_size=2,
                                 )
     
     for batch in train_dataloader:

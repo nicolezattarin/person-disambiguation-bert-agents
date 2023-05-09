@@ -49,15 +49,16 @@ def main (
     ndata = 1000,
     model_type = 'bert'
 ):
-    DATA_PATH = "dataset/training_binary/"+model_type
+    model_architecture = model_type if model_type != 'siamese_lstm' else 'lstm' 
+    DATA_PATH = "dataset/training_binary/"+model_architecture
     print (f"Loading dataset...")
     # Load the dataset into a pandas dataframe.
     if ndata is not None:
         ndata_test = int(0.3*ndata)
     else:
         ndata_test = None
-    train_dataset = dataset_binary(dataset='train', folder=DATA_PATH, ndata=ndata, model=model_type)
-    val_dataset = dataset_binary(dataset='val', folder=DATA_PATH, ndata=ndata_test, model=model_type)
+    train_dataset = dataset_binary(dataset='train', folder=DATA_PATH, ndata=ndata, model=model_architecture)
+    val_dataset = dataset_binary(dataset='val', folder=DATA_PATH, ndata=ndata_test, model=model_architecture)
 
     # print label distribution
     print ("Label distribution in train dataset")
@@ -95,6 +96,22 @@ def main (
     if model_type == 'lstm':
         print ("Using LSTM model")
         model = LSTMmodel(dropout=dropout, 
+                        embedding_size=embedding_size,
+                        hidden_size=hidden_size,
+                        nlayers=nlayers
+                        )
+
+        metadata = ModelMetaDataLSTM(
+                                    embedding_size=embedding_size,
+                                    hidden_size=hidden_size,
+                                    dropout=dropout,
+                                    nlayers=nlayers,
+                                    )
+        metadata.save(os.path.join(save_dir, 'metadata.json'))
+
+    elif model_type == 'siamese_lstm':
+        print ("Using Siamese LSTM model")
+        model = SiameseLSTMmodel(dropout=dropout, 
                                 embedding_size=embedding_size,
                                 hidden_size=hidden_size,
                                 nlayers=nlayers
@@ -107,6 +124,7 @@ def main (
                                     nlayers=nlayers,
                                     )
         metadata.save(os.path.join(save_dir, 'metadata.json'))
+
     elif model_type == 'bert':
         print ("Using BERT model")
         model = BiBertModel(dropout=dropout)
@@ -135,7 +153,7 @@ def main (
     criterion = nn.CrossEntropyLoss()
 
     # classifier
-    clf = classifier(model, device=device, model_type=model_type)
+    clf = classifier(model, device=device, model_type=model_architecture)
 
     # train or test
     print ("Starting training")
@@ -173,7 +191,7 @@ if __name__ == "__main__":
     parser.add_argument('--dropout', type=float, default=0.5)
     parser.add_argument('--save_dir', type=str, default='checkpoints2')
     parser.add_argument('--ndata', type=int, default=None)
-    parser.add_argument('--model_type', type=str, default='lstm')
+    parser.add_argument('--model_type', type=str, default='siamese_lstm', choices=['lstm', 'siamese_lstm', 'bert'])
     args = parser.parse_args()
 
     main(**vars(args))
