@@ -124,9 +124,17 @@ class classifier ():
                     out = self.Net(x1_batch)
 
                 # Compute loss
-                # labels are int values, so we need to convert them to long
-                if label_batch.dtype in [torch.int64, torch.int32]:
-                    label_batch = label_batch.long()
+
+                # if loss is nn.BCELoss we need to extract the prediction, 
+                # because the output of the model is logits
+                if isinstance(self.loss_fn, nn.BCELoss):
+                    # out is a tensor of shape (batch_size, 2)
+                    # apply softmax to get the probabilities
+                    out = torch.nn.functional.softmax(out, dim=1)
+                    # get the class
+                    out = torch.argmax(out, dim=1)
+                    out = out.int()
+                    label_batch = label_batch.int()
 
                 loss = self.loss_fn(out, label_batch)
                 loss = loss.mean()
@@ -170,10 +178,18 @@ class classifier ():
                         # Forward pass
                         out = self.Net(x1_batch)
 
-                    # Compute loss cross entropy
-                    if label_batch.dtype in [torch.int64, torch.int32]:
-                        label_batch = label_batch.long()
                         
+                    # if loss is nn.BCELoss we need to extract the prediction, 
+                    # because the output of the model is logits
+                    if isinstance(self.loss_fn, nn.BCELoss):
+                        # out is a tensor of shape (batch_size, 2)
+                        # apply softmax to get the probabilities
+                        out = torch.nn.functional.softmax(out, dim=1)
+                        # get the class
+                        out = torch.argmax(out, dim=1)
+                        out = out.int()
+                        label_batch = label_batch.int()
+
                     loss = self.loss_fn(out, label_batch)
 
                     # Save val loss for this batch

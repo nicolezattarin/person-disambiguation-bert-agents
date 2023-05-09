@@ -91,7 +91,7 @@ def main (
     ############################################
     embedding_size = 100
     hidden_size = 100
-    nlayers = 5
+    nlayers = 2
 
     if model_type == 'lstm':
         print ("Using LSTM model")

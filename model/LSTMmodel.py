@@ -122,9 +122,10 @@ class SiameseLSTMmodel(nn.Module):
         self.bn = nn.BatchNorm1d(self.hidden_size*2)
         self.dropout = nn.Dropout(dropout)
         # self.linear = nn.Linear(self.hidden_size*2, 2)
-        self.bilinear = nn.Bilinear(self.hidden_size, self.hidden_size, hidden_dim2)
+        # self.bilinear = nn.Bilinear(self.hidden_size, self.hidden_size, hidden_dim2)
+        self.linear_1 = nn.Linear(self.hidden_size*2, hidden_dim2)
         self.bn_final = nn.BatchNorm1d(hidden_dim2)
-        self.linear = nn.Linear(hidden_dim2, 2)
+        self.linear_2 = nn.Linear(hidden_dim2, 2)
         self.mask_token_id = self.tokenizer.convert_tokens_to_ids(['[MASK]'])[0]
 
         self.relu = nn.ReLU()
@@ -161,16 +162,19 @@ class SiameseLSTMmodel(nn.Module):
     
     def forward (self, input_ids1, input_ids2):       
         out1 = self.forward_once(input_ids1)
-    
-        # print ("out1.shape = ", out1.shape)
         out2 = self.forward_once(input_ids2)
-        # print ("out2.shape = ", out2.shape)
-        # bilinear
-        out = self.bilinear(out1, out2)
-        out = self.bn_final(out)
+        # # bilinear
+        # out = self.bilinear(out1, out2)
+        # out = self.bn_final(out)
+        # cat and linear
+        out = torch.cat((out1, out2), dim=1)
+        # print ("out.shape = ", out.shape)
+        out = self.linear_1(out)
+
+
         # relu
         out = self.relu(out)
-        out = self.linear(out)
+        out = self.linear_2(out)
         return out
 
 
