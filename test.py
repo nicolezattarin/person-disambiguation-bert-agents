@@ -29,16 +29,25 @@ from torch.utils.data import  DataLoader, RandomSampler, SequentialSampler
 import seaborn as sns
 import matplotlib.pyplot as plt
 from model.dataset import dataset_binary
-from model.model import BiBertModel
 from EarlyStopping import EarlyStopping
 from Classifier import classifier
+from model.BERTmodel import BiBertModel
+from model.LSTMmodel import LSTMmodel,SiameseLSTMmodel
+from model.ModelMetaData import ModelMetaDataLSTM
+
 
 import argparse
 parser = argparse.ArgumentParser(description='training')
-parser.add_argument('--batch_size', type=int, default=256, help='batch size (default: 128)')
-parser.add_argument('--save_dir', type=str, default='checkpoints2', help='directory to save checkpoints (default: checkpoints/pointnet)')
-parser.add_argument('--ndata', type=int, default=10000, help='number of data to train (default: None)')
-parser.add_argument('--data_path', type=str, default='dataset/training_binary', help='path to data')
+parser.add_argument('--batch_size', type=int, default=256, \
+                    help='batch size (default: 128)')
+parser.add_argument('--save_dir', type=str, default='checkpoints_lstm',\
+                     help='directory to save checkpoints (default: checkpoints/pointnet)')
+parser.add_argument('--ndata', type=int, default=10000, \
+                    help='number of data to train (default: None)')
+parser.add_argument('--data_path', type=str, default='dataset/training_binary', \
+                    help='path to data')
+parser.add_argument('--model_type', type=str, default='lstm', \
+                    help='model type: bert or lstm')
 
 args = parser.parse_args()
 
@@ -48,7 +57,8 @@ def main(
     batch_size=64,
     save_dir='checkpoints',
     ndata=100,
-    data_path='dataset/cleaned/ngram_dataset/'
+    data_path='dataset/training_binary',
+    model_type='bert'
     ):
     torch.manual_seed(1)
 
@@ -58,24 +68,64 @@ def main(
 
     
     print ('Loading training data...')
-    train_dataset = dataset_binary(dataset='train_subsample', folder='dataset/training_binary', ndata=ndata)
+    model_architecture = model_type if model_type != 'siamese_lstm' else 'lstm'
+    data_path = os.path.join(data_path, model_architecture)
+    train_dataset = dataset_binary(dataset='train', folder=data_path, ndata=ndata, model=model_architecture)
     train_loader = DataLoader(train_dataset, batch_size=128, shuffle=True, num_workers=4)
 
     print ('Loading test data...')
-    test_dataset = dataset_binary(dataset='test', folder='dataset/training_binary', ndata=ndata)
+    test_dataset = dataset_binary(dataset='test', folder=data_path, ndata=ndata, model=model_architecture)
     test_loader = DataLoader(test_dataset, batch_size=128, shuffle=True, num_workers=4)
 
-
     ##############################
-    model = BiBertModel(dropout=0.5)
-    
+    embedding_size = 100
+    hidden_size = 100
+    nlayers = 2
+    dropout = 0.3
+
+    if model_type == 'lstm':
+        print ("Using LSTM model")
+        model = LSTMmodel(dropout=dropout, 
+                        embedding_size=embedding_size,
+                        hidden_size=hidden_size,
+                        nlayers=nlayers
+                        )
+
+        metadata = ModelMetaDataLSTM(
+                                    embedding_size=embedding_size,
+                                    hidden_size=hidden_size,
+                                    dropout=dropout,
+                                    nlayers=nlayers,
+                                    )
+        metadata.save(os.path.join(save_dir, 'metadata.json'))
+
+    elif model_type == 'siamese_lstm':
+        print ("Using Siamese LSTM model")
+        model = SiameseLSTMmodel(dropout=dropout, 
+                                embedding_size=embedding_size,
+                                hidden_size=hidden_size,
+                                nlayers=nlayers
+                                )
+
+        metadata = ModelMetaDataLSTM(
+                                    embedding_size=embedding_size,
+                                    hidden_size=hidden_size,
+                                    dropout=dropout,
+                                    nlayers=nlayers,
+                                    )
+        metadata.save(os.path.join(save_dir, 'metadata.json'))
+
+    elif model_type == 'bert':
+        print ("Using BERT model")
+        model = BiBertModel(dropout=dropout)
+
     #  device
     device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
     print ("device = ", device)
     model.to(device)
 
     # classifier
-    clf = classifier(model, device=device)
+    clf = classifier(model, device=device, model_type=model_architecture)
     
     # use best model if exists
     if os.path.exists(os.path.join(save_dir, 'best_model.torch')):
@@ -151,10 +201,6 @@ def main(
         print ("Confusion matrix: ")
         sns.clustermap(cm, cmap='PuBu', annot=annot, fmt='', cbar=False,figsize=(18,14)).savefig(os.path.join(save_dir, d+'_confusion_matrix_clustermap.pdf'), bbox_inches='tight')
 
-        # save top2 and top3 accuracy
-
-
-    
         # save top2 and top3 accuracy together with classification report in  d+'_results.csv'
         with open (os.path.join(save_dir, d+'_results.txt'), 'w') as f:
             # metrics 
@@ -170,7 +216,6 @@ def main(
             f.write ('{:<20s} {:<10s} {:<10s} {:<10s} {:<10s}\n'.format('label', 'precision', 'recall', 'f1-score', 'support'))
             for label, row in report.iterrows():
                 f.write ('{:<20s} {:<10s} {:<10s} {:<10s} {:<10s}\n'.format(label, str(row['precision']), str(row['recall']), str(row['f1-score']), str(row['support'])))
-
 
 
 

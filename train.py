@@ -49,6 +49,12 @@ def main (
     ndata = 1000,
     model_type = 'bert'
 ):
+    
+    # create save_dir if it does not exist
+    if not os.path.exists(save_dir):
+        os.makedirs(save_dir)
+
+
     model_architecture = model_type if model_type != 'siamese_lstm' else 'lstm' 
     DATA_PATH = "dataset/training_binary/"+model_architecture
     print (f"Loading dataset...")
@@ -69,7 +75,7 @@ def main (
     print ("label 1: ", sum(np.array(val_dataset.y)==1))
 
     # save dataset subsample 
-    train_dataset.save_dataset(DATA_PATH, 'train_subsample')
+    train_dataset.save_dataset(save_dir, 'train_subsample')
 
     print (f"\nLoaded {len(train_dataset)} training samples")
     train_dataloader = DataLoader(
@@ -150,7 +156,8 @@ def main (
                             optimizer=optimizer, 
                             num_warmup_steps=(num_training_steps//10),
                             num_training_steps=num_training_steps)
-    criterion = nn.CrossEntropyLoss()
+    # scheduler = None
+    criterion = nn.NLLLoss()
 
     # classifier
     clf = classifier(model, device=device, model_type=model_architecture)
@@ -171,7 +178,7 @@ def main (
             save_dir=save_dir, 
             start_epoch=epoches_done+1,
             save_every=10,
-            early_stopping=EarlyStopping(patience=5),
+            early_stopping=EarlyStopping(patience=3),
             scheduler=scheduler
             )
 
@@ -185,13 +192,14 @@ if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser()
     parser.add_argument('--epochs', type=int, default=100)
-    parser.add_argument('--batch_size', type=int, default=128)
-    parser.add_argument('--learning_rate', type=float, default=1e-4)
+    parser.add_argument('--batch_size', type=int, default=256)
+    parser.add_argument('--learning_rate', type=float, default=1e-5)
     parser.add_argument('--eps', type=float, default=1e-8)
-    parser.add_argument('--dropout', type=float, default=0.5)
-    parser.add_argument('--save_dir', type=str, default='checkpoints2')
+    parser.add_argument('--dropout', type=float, default=0.8)
+    parser.add_argument('--save_dir', type=str, default='checkpoints_siamese_lstm')
     parser.add_argument('--ndata', type=int, default=None)
-    parser.add_argument('--model_type', type=str, default='siamese_lstm', choices=['lstm', 'siamese_lstm', 'bert'])
+    parser.add_argument('--model_type', type=str, default='siamese_lstm', \
+                        choices=['lstm', 'siamese_lstm', 'bert'])
     args = parser.parse_args()
 
     main(**vars(args))

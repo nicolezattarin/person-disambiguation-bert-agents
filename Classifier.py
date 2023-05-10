@@ -369,11 +369,20 @@ class classifier ():
         with torch.no_grad(): # Disable gradient tracking
             for sample_batched in tqdm(test_dataloader):
                 # Move data to device
-                x1_batch = sample_batched[0].to(self.device)
-                x2_batch = sample_batched[1].to(self.device)
-                label_batch = sample_batched[2].to(self.device)
-                # Forward pass
-                out = self.Net(x1_batch,x2_batch)
+                if self.model_type == 'lstm':
+                    x1_batch = sample_batched[0].to(self.device)
+                    x2_batch = sample_batched[1].to(self.device)
+                    label_batch = sample_batched[2].to(self.device)
+
+                    # Forward pass
+                    out = self.Net(x1_batch,x2_batch)
+                elif self.model_type == 'bert':
+                    x1_batch = sample_batched[0].to(self.device)
+                    label_batch = sample_batched[1].to(self.device)
+
+                    # Forward pass
+                    out = self.Net(x1_batch)
+                    
                 # Save outputs and labels
                 all_outputs.append(out)
                 all_labels.append(label_batch)
