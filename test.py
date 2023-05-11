@@ -24,33 +24,15 @@ import glob
 import json
 import numpy as np
 import pandas as pd
-from torch.utils.data import  DataLoader, RandomSampler, SequentialSampler
+from torch.utils.data import  DataLoader
 
 import seaborn as sns
 import matplotlib.pyplot as plt
 from model.dataset import dataset_binary
-from EarlyStopping import EarlyStopping
 from Classifier import classifier
 from model.BERTmodel import BiBertModel
 from model.LSTMmodel import LSTMmodel,SiameseLSTMmodel
 from model.ModelMetaData import ModelMetaDataLSTM
-
-
-import argparse
-parser = argparse.ArgumentParser(description='training')
-parser.add_argument('--batch_size', type=int, default=256, \
-                    help='batch size (default: 128)')
-parser.add_argument('--save_dir', type=str, default='checkpoints_lstm',\
-                     help='directory to save checkpoints (default: checkpoints/pointnet)')
-parser.add_argument('--ndata', type=int, default=10000, \
-                    help='number of data to train (default: None)')
-parser.add_argument('--data_path', type=str, default='dataset/training_binary', \
-                    help='path to data')
-parser.add_argument('--model_type', type=str, default='lstm', \
-                    help='model type: bert or lstm')
-
-args = parser.parse_args()
-
 
 
 def main(
@@ -220,6 +202,20 @@ def main(
 
 
 if __name__ == '__main__':
+    import argparse
+    parser = argparse.ArgumentParser(description='training')
+    parser.add_argument('--batch_size', type=int, default=256, \
+                        help='batch size (default: 128)')
+    parser.add_argument('--save_dir', type=str, default='checkpoints2/siamese_lstm',\
+                        help='directory to save checkpoints')
+    parser.add_argument('--ndata', type=int, default=10000, \
+                        help='number of data to train (default: None)')
+    parser.add_argument('--data_path', type=str, default='dataset/training_binary', \
+                        help='path to data')
+    parser.add_argument('--model_type', type=str, default='siamese_lstm', \
+                        help='model type: bert or lstm', choices=['bert', 'lstm', 'siamese_lstm'])
+    args = parser.parse_args()
+
     main(
         **vars(args)
         )

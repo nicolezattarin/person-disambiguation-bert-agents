@@ -8,7 +8,6 @@ import os
 import datetime
 import random
 import numpy as np
-from tqdm import tqdm
 
 from model.dataset import dataset_binary
 from model.BERTmodel import BiBertModel
@@ -49,7 +48,7 @@ def main (
     ndata = 1000,
     model_type = 'bert'
 ):
-    
+    save_dir = os.path.join(save_dir, model_type)
     # create save_dir if it does not exist
     if not os.path.exists(save_dir):
         os.makedirs(save_dir)
@@ -89,8 +88,7 @@ def main (
                                     sampler = SequentialSampler(val_dataset),
                                     batch_size = batch_size
                                 )
-
-
+    
     print (f"\nLoading model...")
     ############################################
     # Architecture
@@ -149,15 +147,15 @@ def main (
     optimizer = torch.optim.AdamW(model.parameters(), 
                                   lr=learning_rate, 
                                   eps=eps, 
-                                  weight_decay=1e-5)
+                                  )
 
     num_training_steps = epochs * len(train_dataloader)
-    scheduler = get_scheduler(name="linear",
-                            optimizer=optimizer, 
-                            num_warmup_steps=(num_training_steps//10),
-                            num_training_steps=num_training_steps)
-    # scheduler = None
-    criterion = nn.NLLLoss()
+    # scheduler = get_scheduler(name="constant_with_warmup",
+    #                         optimizer=optimizer, 
+    #                         num_warmup_steps=(num_training_steps//10),
+    #                         num_training_steps=num_training_steps)
+    scheduler = None
+    criterion = nn.CrossEntropyLoss()
 
     # classifier
     clf = classifier(model, device=device, model_type=model_architecture)
@@ -192,13 +190,13 @@ if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser()
     parser.add_argument('--epochs', type=int, default=100)
-    parser.add_argument('--batch_size', type=int, default=256)
+    parser.add_argument('--batch_size', type=int, default=8)
     parser.add_argument('--learning_rate', type=float, default=1e-5)
     parser.add_argument('--eps', type=float, default=1e-8)
     parser.add_argument('--dropout', type=float, default=0.8)
-    parser.add_argument('--save_dir', type=str, default='checkpoints_siamese_lstm')
+    parser.add_argument('--save_dir', type=str, default='checkpoints')
     parser.add_argument('--ndata', type=int, default=None)
-    parser.add_argument('--model_type', type=str, default='siamese_lstm', \
+    parser.add_argument('--model_type', type=str, default='bert', \
                         choices=['lstm', 'siamese_lstm', 'bert'])
     args = parser.parse_args()
 
