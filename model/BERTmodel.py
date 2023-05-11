@@ -16,13 +16,13 @@ class BiBertModel(nn.Module):
 
         self.hidden_size = 768
 
-        self.bert = BertAdapterModel.from_pretrained('bert-base-uncased')
+        self.bert = BertAdapterModel.from_pretrained('bert-base-cased')
 
         self.dropout = nn.Dropout(dropout)
         self.linear = nn.Linear(self.hidden_size, 100)
         self.linear2 = nn.Linear(100, 2)
         self.tokenizer = BertTokenizer.from_pretrained(
-                                                'bert-base-uncased', 
+                                                'bert-base-cased', 
                                                 do_lower_case=True, 
                                                 additional_special_tokens=['[MASK]']
                                             )

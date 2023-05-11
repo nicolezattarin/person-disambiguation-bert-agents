@@ -19,7 +19,7 @@ class LSTMmodel(nn.Module):
 
         self.hidden_size = hidden_size 
         self.tokenizer = BertTokenizer.from_pretrained(
-                                                'bert-base-uncased', 
+                                                'bert-base-cased', 
                                                 do_lower_case=True, 
                                                 additional_special_tokens=['[MASK]']
                                             )
@@ -106,7 +106,7 @@ class SiameseLSTMmodel(nn.Module):
 
         self.hidden_size = hidden_size 
         self.tokenizer = BertTokenizer.from_pretrained(
-                                                'bert-base-uncased', 
+                                                'bert-base-cased', 
                                                 do_lower_case=True, 
                                                 additional_special_tokens=['[MASK]']
                                             )
