@@ -135,6 +135,9 @@ class classifier ():
                     out = torch.argmax(out, dim=1)
                     out = out.int()
                     label_batch = label_batch.int()
+                # if loss is nn.NLLLoss we need to extract the log-probabilities
+                elif isinstance(self.loss_fn, nn.NLLLoss):
+                    out = torch.nn.functional.log_softmax(out, dim=1)
 
                 loss = self.loss_fn(out, label_batch)
                 loss = loss.mean()
@@ -189,7 +192,10 @@ class classifier ():
                         out = torch.argmax(out, dim=1)
                         out = out.int()
                         label_batch = label_batch.int()
-
+                    # if loss is nn.NLLLoss we need to extract the log-probabilities
+                    elif isinstance(self.loss_fn, nn.NLLLoss):
+                        out = torch.nn.functional.log_softmax(out, dim=1)
+                
                     loss = self.loss_fn(out, label_batch)
 
                     # Save val loss for this batch

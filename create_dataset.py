@@ -36,7 +36,7 @@ class create_dataset_binary():
             raise ValueError(f"model must be one of ['lstm', 'bert'], got {model}")
         
         self.model = model
-        self.tokenizer = BertTokenizer.from_pretrained('bert-base-uncased', 
+        self.tokenizer = BertTokenizer.from_pretrained('bert-base-cased', 
                                                         do_lower_case=True, 
                                                         additional_special_tokens=['[MASK]'])
         self.folder = folder
@@ -335,7 +335,7 @@ class create_dataset_binary():
 import argparse
 parser = argparse.ArgumentParser()
 parser.add_argument('--save_folder', type=str, default='dataset/training_binary') #'../dataset/training_binary_100'
-parser.add_argument('--model', type=str, default='lstm', choices=['lstm', 'bert'])
+parser.add_argument('--model', type=str, default='bert', choices=['lstm', 'bert'])
 args = parser.parse_args()
 
 if __name__ == "__main__":
