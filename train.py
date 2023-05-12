@@ -13,6 +13,7 @@ from model.dataset import dataset_binary
 from model.BERTmodel import BiBertModel
 from model.LSTMmodel import LSTMmodel,SiameseLSTMmodel
 from model.ModelMetaData import ModelMetaDataLSTM
+from model.VanillaLSTMModel import VanillaLSTMmodel, VanillaSiameseLSTMmodel
 from EarlyStopping import EarlyStopping
 from Classifier import classifier
 
@@ -55,7 +56,7 @@ def main (
 
 
     model_architecture = model_type if model_type != 'siamese_lstm' else 'lstm' 
-    DATA_PATH = "dataset/training_binary/"+model_architecture
+    DATA_PATH = "dataset/"+model_architecture
     print (f"Loading dataset...")
     # Load the dataset into a pandas dataframe.
     if ndata is not None:
@@ -99,11 +100,11 @@ def main (
 
     if model_type == 'lstm':
         print ("Using LSTM model")
-        model = LSTMmodel(dropout=dropout, 
-                        embedding_size=embedding_size,
-                        hidden_size=hidden_size,
-                        nlayers=nlayers
-                        )
+        model = VanillaLSTMmodel(dropout=dropout, 
+                                embedding_size=embedding_size,
+                                hidden_size=hidden_size,
+                                nlayers=nlayers
+                                )
 
         metadata = ModelMetaDataLSTM(
                                     embedding_size=embedding_size,
@@ -115,7 +116,7 @@ def main (
 
     elif model_type == 'siamese_lstm':
         print ("Using Siamese LSTM model")
-        model = SiameseLSTMmodel(dropout=dropout, 
+        model = VanillaSiameseLSTMmodel(dropout=dropout, 
                                 embedding_size=embedding_size,
                                 hidden_size=hidden_size,
                                 nlayers=nlayers
@@ -140,21 +141,21 @@ def main (
     print (f"\nModel loaded.")
 
     print (f"\nTraining...")
-    # optimizer = Adam(model.parameters(),
-    #                 lr = learning_rate, # args.learning_rate - default is 5e-5, our notebook had 2e-5   
-    #                 weight_decay = 1e-5,
-    #                 )
-    optimizer = torch.optim.AdamW(model.parameters(), 
-                                  lr=learning_rate, 
-                                  eps=eps, 
-                                  )
+    optimizer = Adam(model.parameters(),
+                    lr = learning_rate, 
+                    weight_decay = 1e-5,
+                    )
+    # optimizer = torch.optim.AdamW(model.parameters(), 
+    #                               lr=learning_rate, 
+    #                               eps=eps, 
+    #                               )
 
     num_training_steps = epochs * len(train_dataloader)
-    # scheduler = get_scheduler(name="constant_with_warmup",
-    #                         optimizer=optimizer, 
-    #                         num_warmup_steps=(num_training_steps//10),
-    #                         num_training_steps=num_training_steps)
-    scheduler = None
+    scheduler = get_scheduler(name="constant_with_warmup",
+                            optimizer=optimizer, 
+                            num_warmup_steps=(num_training_steps//10),
+                            num_training_steps=num_training_steps)
+    # scheduler = None
     criterion = nn.CrossEntropyLoss()
 
     # classifier
@@ -190,13 +191,13 @@ if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser()
     parser.add_argument('--epochs', type=int, default=100)
-    parser.add_argument('--batch_size', type=int, default=8)
-    parser.add_argument('--learning_rate', type=float, default=1e-5)
+    parser.add_argument('--batch_size', type=int, default=128)
+    parser.add_argument('--learning_rate', type=float, default=1e-4)
     parser.add_argument('--eps', type=float, default=1e-8)
-    parser.add_argument('--dropout', type=float, default=0.8)
+    parser.add_argument('--dropout', type=float, default=0.6)
     parser.add_argument('--save_dir', type=str, default='checkpoints')
     parser.add_argument('--ndata', type=int, default=None)
-    parser.add_argument('--model_type', type=str, default='bert', \
+    parser.add_argument('--model_type', type=str, default='siamese_lstm', \
                         choices=['lstm', 'siamese_lstm', 'bert'])
     args = parser.parse_args()
 

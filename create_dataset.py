@@ -32,7 +32,7 @@ class create_dataset_binary():
                  n_data=None,
                  method='balanced',
                  ):
-        if model not in ['lstm', 'bert']:
+        if model not in ['lstm', 'bert', 'clustering']:
             raise ValueError(f"model must be one of ['lstm', 'bert'], got {model}")
         
         self.model = model
@@ -71,16 +71,19 @@ class create_dataset_binary():
         if self.model == 'bert':
             print ("Merging sentences...")
             self.merge_sentences()
+
+        self.save()
         print ('Done!')
 
         # print data stats
-        print ("-------------------")
-        print (f"Number of sentences: {len(self.sentences)}")
-        print (f"Number of names: {len(self.names)}")
-        print (f"Number of pairs: {len(self.X1)}")
-        print (f"Number of labels: {len(self.y)}")
-        print (f"Number of labels 1: {sum(self.y)}")
-        print (f"Number of labels 0: {len(self.y) - sum(self.y)}")
+        if self.model == 'lstm' or self.model == 'bert':
+            print ("-------------------")
+            print (f"Number of sentences: {len(self.sentences)}")
+            print (f"Number of names: {len(self.names)}")
+            print (f"Number of pairs: {len(self.X1)}")
+            print (f"Number of labels: {len(self.y)}")
+            print (f"Number of labels 1: {sum(self.y)}")
+            print (f"Number of labels 0: {len(self.y) - sum(self.y)}")
 
 
     def load_data(self):
@@ -94,7 +97,7 @@ class create_dataset_binary():
                 if i == self.ndata and self.ndata is not None:
                     break
                 self.names.append(line)
-
+        
 
     def _encode(self, text):
         # brute force idea to workaround the fact that the tokenizer  gets rid of the [NAME] token
@@ -143,7 +146,7 @@ class create_dataset_binary():
             self.encoded_sentences[i] = ids
 
     def cut(self):
-        if self.model == 'lstm':
+        if self.model == 'lstm' or self.model == 'clustering':
             self._cut(self.max_len)
             
         elif self.model == 'bert':
@@ -173,6 +176,8 @@ class create_dataset_binary():
             self._pad_LSTM()
         elif self.model == 'bert':
             self._pad_BERT()
+        elif self.model == 'clustering':
+            self._pad_LSTM()
     
     def _create_pairs_LSTM(self):
         """
@@ -247,6 +252,9 @@ class create_dataset_binary():
             self._create_pairs_LSTM()
         elif self.model == 'bert':
             self._create_pairs_BERT()
+        elif self.model == 'clustering':
+            self.X = self.encoded_sentences
+            self.y = self.names
         else:
             raise ValueError(f"model must be one of ['lstm', 'bert'], got {self.model}")
 
@@ -264,17 +272,23 @@ class create_dataset_binary():
         self.X = torch.tensor(self.X, dtype=torch.long)
 
 
-    def save (self, folder='../dataset/training_binary',):
+    def save (self, folder='../dataset',):
         if self.model == 'lstm':
             self._save_LSTM(folder)
         elif self.model == 'bert':
             self._save_BERT(folder)
+        elif self.model == 'clustering':
+            self._save_clustering(folder)
         
     def _save_LSTM(self, folder='../dataset/training_binary'):
         folder = os.path.join(folder, 'lstm')
         if not os.path.exists(folder):
             os.makedirs(folder)
 
+        # shuffle 
+        from sklearn.utils import shuffle
+        self.X1, self.X2, self.y = shuffle(self.X1, self.X2, self.y)
+    
         # split into train, test and validation
         train_size = int(self.split * len(self.X))
         test_size = (len(self.X) - train_size) // 2
@@ -308,6 +322,12 @@ class create_dataset_binary():
         folder = os.path.join(folder, 'bert')
         if not os.path.exists(folder):
             os.makedirs(folder)
+
+        # shuffle 
+        from sklearn.utils import shuffle
+        self.X, self.y = shuffle(self.X, self.y)
+
+
         # everything is in self.X and self.y
         # split into train, test and validation
         train_size = int(self.split * len(self.X))
@@ -332,10 +352,37 @@ class create_dataset_binary():
         torch.save(val_X, folder + '/val_X.pt')
         torch.save(val_y, folder + '/val_y.pt')
 
+    def _save_clustering(self, folder='../dataset/clustering'):
+        folder = os.path.join(folder, 'clustering')
+
+        if not os.path.exists(folder):
+            os.makedirs(folder)
+
+        # shuffle 
+        from sklearn.utils import shuffle
+        self.X, self.y = shuffle(self.X, self.y)
+
+        # split 
+        train_size = int(self.split * len(self.X))
+
+        train_X = self.X[:train_size]
+        train_y = self.y[:train_size]
+
+        test_X = self.X[train_size:]
+        test_y = self.y[train_size:]
+        # save
+        torch.save(train_X, folder + '/train_X.pt')
+        torch.save(train_y, folder + '/train_y.pt')
+
+        torch.save(test_X, folder + '/test_X.pt')
+        torch.save(test_y, folder + '/test_y.pt')
+
+
+
 import argparse
 parser = argparse.ArgumentParser()
-parser.add_argument('--save_folder', type=str, default='dataset/training_binary') #'../dataset/training_binary_100'
-parser.add_argument('--model', type=str, default='bert', choices=['lstm', 'bert'])
+parser.add_argument('--save_folder', type=str, default='dataset') #'../dataset/training_binary_100'
+parser.add_argument('--model', type=str, default='bert', choices=['lstm', 'bert', 'clustering'])
 args = parser.parse_args()
 
 if __name__ == "__main__":

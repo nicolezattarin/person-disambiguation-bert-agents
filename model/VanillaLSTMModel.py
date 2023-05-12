@@ -111,12 +111,12 @@ class VanillaSiameseLSTMmodel(nn.Module):
     def forward (self, input_ids1, input_ids2):       
         out1 = self.forward_once(input_ids1)
         out2 = self.forward_once(input_ids2)
-        print ("out1.shape = ", out1.shape)
-        print ("out2.shape = ", out2.shape)
+        # print ("out1.shape = ", out1.shape)
+        # print ("out2.shape = ", out2.shape)
 
         # # bilinear
         out = self.bilinear(out1, out2)
-        print ("out.shape = ", out.shape)
+        # print ("out.shape = ", out.shape)
         out = self.bn_final(out)
         out = self.relu(out)
         out = self.linear(out)

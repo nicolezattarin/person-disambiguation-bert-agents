@@ -2,13 +2,14 @@ from transformers import BertTokenizer
 from torch.utils.data import Dataset
 import torch
 import os
+import numpy as np
 
-class dataset_text_name(Dataset):
 
-    def __init__(self, folder='../dataset/training_text_name', dataset='train'):
+class dataset_clustering(Dataset):
+
+    def __init__(self, folder='../dataset/', dataset='train'):
 
         self.folder = folder
-
         self.dataset = dataset
         self.X = None
         self.y = None
@@ -21,22 +22,22 @@ class dataset_text_name(Dataset):
 
         # strip \n
         self.y = [label.strip() for label in self.y]
-
-        with open(os.path.join(self.folder, 'labels2idx.txt'), 'r') as f:
-            self.labels2idx = f.readlines()
-
-        self.labels2idx = {label.split(':')[0]: int(label.split(':')[1]) for label in self.labels2idx}
+        self.labels2idx = {label.split(':')[0]: i for i, label in enumerate(np.unique(self.y))}
+        # print ("labels2idx = ", self.labels2idx)
 
         self.y = [self.labels2idx[label] for label in self.y]
-        self.y = torch.tensor(self.y, dtype=torch.long)
+
+        print ("Dataset loaded")
+        print ("X.shape = ", len(self.X))
+        print ("y.shape = ", len(self.y))
+        
 
     def __len__(self):
         return len(self.X)
 
     def __getitem__(self, item):
-        return [torch.tensor(self.X[item], dtype=torch.int64),
-                 torch.tensor(self.y[item], dtype=torch.int64)]
-
+        return [np.array(self.X[item]),
+                 int (self.y[item])]
 
 class dataset_binary(Dataset):
     def __init__(self, 
@@ -117,9 +118,8 @@ class dataset_binary(Dataset):
 
 
 if __name__ == "__main__":
-    ds = dataset_binary()
-    
-    d1 = ds[0]
-    print(d1[0].shape)
+    ds = dataset_clustering(folder='../dataset/clustering', dataset='train')
+    print (ds[0])
+    print (ds[1])
 
     
