@@ -55,7 +55,7 @@ def main (
         os.makedirs(save_dir)
 
 
-    model_architecture = model_type if model_type != 'siamese_lstm' else 'lstm' 
+    model_architecture = 'lstm' if model_type in ['siamese_lstm', 'vanilla_siamese_lstm', 'lstm', 'vanilla_lstm'] else 'bert'
     DATA_PATH = "dataset/"+model_architecture
     print (f"Loading dataset...")
     # Load the dataset into a pandas dataframe.
@@ -98,7 +98,7 @@ def main (
     hidden_size = 100
     nlayers = 2
 
-    if model_type == 'lstm':
+    if model_type == 'vanilla_lstm':
         print ("Using LSTM model")
         model = VanillaLSTMmodel(dropout=dropout, 
                                 embedding_size=embedding_size,
@@ -114,7 +114,7 @@ def main (
                                     )
         metadata.save(os.path.join(save_dir, 'metadata.json'))
 
-    elif model_type == 'siamese_lstm':
+    elif model_type == 'vanilla_siamese_lstm':
         print ("Using Siamese LSTM model")
         model = VanillaSiameseLSTMmodel(dropout=dropout, 
                                 embedding_size=embedding_size,
@@ -129,7 +129,37 @@ def main (
                                     nlayers=nlayers,
                                     )
         metadata.save(os.path.join(save_dir, 'metadata.json'))
+    elif model_type == 'lstm':
+        print ("Using LSTM model")
+        model = LSTMmodel(dropout=dropout, 
+                                embedding_size=embedding_size,
+                                hidden_size=hidden_size,
+                                nlayers=nlayers
+                                )
 
+        metadata = ModelMetaDataLSTM(
+                                    embedding_size=embedding_size,
+                                    hidden_size=hidden_size,
+                                    dropout=dropout,
+                                    nlayers=nlayers,
+                                    )
+        metadata.save(os.path.join(save_dir, 'metadata.json'))
+
+    elif model_type == 'siamese_lstm':
+        print ("Using Siamese LSTM model")
+        model = SiameseLSTMmodel(dropout=dropout, 
+                                embedding_size=embedding_size,
+                                hidden_size=hidden_size,
+                                nlayers=nlayers
+                                )
+
+        metadata = ModelMetaDataLSTM(
+                                    embedding_size=embedding_size,
+                                    hidden_size=hidden_size,
+                                    dropout=dropout,
+                                    nlayers=nlayers,
+                                    )
+        metadata.save(os.path.join(save_dir, 'metadata.json'))
     elif model_type == 'bert':
         print ("Using BERT model")
         model = BiBertModel(dropout=dropout)
@@ -153,7 +183,7 @@ def main (
     num_training_steps = epochs * len(train_dataloader)
     scheduler = get_scheduler(name="constant_with_warmup",
                             optimizer=optimizer, 
-                            num_warmup_steps=(num_training_steps//10),
+                            num_warmup_steps=3,
                             num_training_steps=num_training_steps)
     # scheduler = None
     criterion = nn.CrossEntropyLoss()
@@ -176,7 +206,7 @@ def main (
             loss_fn=criterion, 
             save_dir=save_dir, 
             start_epoch=epoches_done+1,
-            save_every=10,
+            save_every=5,
             early_stopping=EarlyStopping(patience=3),
             scheduler=scheduler
             )
@@ -191,14 +221,14 @@ if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser()
     parser.add_argument('--epochs', type=int, default=100)
-    parser.add_argument('--batch_size', type=int, default=128)
+    parser.add_argument('--batch_size', type=int, default=8)
     parser.add_argument('--learning_rate', type=float, default=1e-4)
     parser.add_argument('--eps', type=float, default=1e-8)
-    parser.add_argument('--dropout', type=float, default=0.6)
-    parser.add_argument('--save_dir', type=str, default='checkpoints')
+    parser.add_argument('--dropout', type=float, default=0.4)
+    parser.add_argument('--save_dir', type=str, default='checkpoints_lessdp')
     parser.add_argument('--ndata', type=int, default=None)
     parser.add_argument('--model_type', type=str, default='siamese_lstm', \
-                        choices=['lstm', 'siamese_lstm', 'bert'])
+                        choices=['lstm', 'siamese_lstm', 'bert', 'vanilla_lstm', 'vanilla_siamese_lstm'])
     args = parser.parse_args()
 
     main(**vars(args))

@@ -381,12 +381,13 @@ class create_dataset_binary():
 
 import argparse
 parser = argparse.ArgumentParser()
+parser.add_argument('--load_folder', type=str, default='data/reduced')
 parser.add_argument('--save_folder', type=str, default='dataset') #'../dataset/training_binary_100'
 parser.add_argument('--model', type=str, default='bert', choices=['lstm', 'bert', 'clustering'])
 args = parser.parse_args()
 
 if __name__ == "__main__":
     print ('Creating dataset...')
-    ds = create_dataset_binary(model=args.model,)
+    ds = create_dataset_binary(model=args.model, folder=args.load_folder, )
     print ('Saving dataset...')
     ds.save(args.save_folder)

@@ -33,16 +33,38 @@ from Classifier import classifier
 from model.BERTmodel import BiBertModel
 from model.LSTMmodel import LSTMmodel,SiameseLSTMmodel
 from model.ModelMetaData import ModelMetaDataLSTM
+from model.VanillaLSTMModel import VanillaLSTMmodel, VanillaSiameseLSTMmodel
+
+
+def plot_learning_curves(val_path, train_path, save_dir):
+    sns.set_theme(style="white", palette="colorblind", color_codes=True, font_scale=1.5)
+
+    print ("Plotting learning curves")
+    # load data from file npy
+    val = np.load(val_path)
+    train = np.load(train_path)
+
+    # plot
+    fig, ax = plt.subplots(figsize=(8, 6))
+    sns.lineplot(x=range(len(val)), y=val, label='Validation', palette='Dark2', linewidth=2)
+    sns.lineplot(x=range(len(train)), y=train, label='Training', palette='Dark2', linewidth=2)
+    ax.set_xlabel('Epoch')
+    ax.set_ylabel('Loss')
+    ax.set_title('Learning Curves')
+    print ("Saving learning curves to ", save_dir)
+    save_dir = os.path.join(save_dir, 'learning_curves.pdf')
+    plt.savefig(save_dir, dpi=300, bbox_inches='tight')
 
 
 def main(
     batch_size=64,
     save_dir='checkpoints',
     ndata=100,
-    data_path='dataset/training_binary',
+    data_path='dataset',
     model_type='bert'
     ):
     torch.manual_seed(1)
+    save_dir = os.path.join(save_dir, model_type)
 
     # check that savedir exists
     if not os.path.exists(save_dir):
@@ -50,7 +72,7 @@ def main(
 
     
     print ('Loading training data...')
-    model_architecture = model_type if model_type != 'siamese_lstm' else 'lstm'
+    model_architecture = 'lstm' if model_type in ['siamese_lstm', 'vanilla_siamese_lstm', 'lstm', 'vanilla_lstm'] else 'bert'
     data_path = os.path.join(data_path, model_architecture)
     train_dataset = dataset_binary(dataset='train', folder=data_path, ndata=ndata, model=model_architecture)
     train_loader = DataLoader(train_dataset, batch_size=128, shuffle=True, num_workers=4)
@@ -60,42 +82,53 @@ def main(
     test_loader = DataLoader(test_dataset, batch_size=128, shuffle=True, num_workers=4)
 
     ##############################
-    embedding_size = 100
-    hidden_size = 100
-    nlayers = 2
-    dropout = 0.3
+    # embedding_size = 100
+    # hidden_size = 100
+    # nlayers = 2
+    dropout = 0.4
 
-    if model_type == 'lstm':
+    if model_type == 'vanilla_lstm':
         print ("Using LSTM model")
-        model = LSTMmodel(dropout=dropout, 
-                        embedding_size=embedding_size,
-                        hidden_size=hidden_size,
-                        nlayers=nlayers
+        # load metadata 
+        metadata = ModelMetaDataLSTM()
+        metadata.load(os.path.join(save_dir, 'metadata.json'))
+
+        model = VanillaLSTMmodel(dropout=metadata.dropout, 
+                        embedding_size=metadata.embedding_size,
+                        hidden_size=metadata.hidden_size,
+                        nlayers=metadata.nlayers
                         )
 
-        metadata = ModelMetaDataLSTM(
-                                    embedding_size=embedding_size,
-                                    hidden_size=hidden_size,
-                                    dropout=dropout,
-                                    nlayers=nlayers,
-                                    )
-        metadata.save(os.path.join(save_dir, 'metadata.json'))
+    elif model_type == 'vanilla_siamese_lstm':
+        print ("Using Siamese LSTM model")
+        metadata = ModelMetaDataLSTM()
+        metadata.load(os.path.join(save_dir, 'metadata.json'))
+        model = VanillaSiameseLSTMmodel(dropout=metadata.dropout, 
+                        embedding_size=metadata.embedding_size,
+                        hidden_size=metadata.hidden_size,
+                        nlayers=metadata.nlayers
+                        )
+    elif model_type == 'lstm':
+        print ("Using LSTM model")
+        # load metadata 
+        metadata = ModelMetaDataLSTM()
+        metadata.load(os.path.join(save_dir, 'metadata.json'))
+
+        model = LSTMmodel(dropout=metadata.dropout, 
+                        embedding_size=metadata.embedding_size,
+                        hidden_size=metadata.hidden_size,
+                        nlayers=metadata.nlayers
+                        )
 
     elif model_type == 'siamese_lstm':
         print ("Using Siamese LSTM model")
-        model = SiameseLSTMmodel(dropout=dropout, 
-                                embedding_size=embedding_size,
-                                hidden_size=hidden_size,
-                                nlayers=nlayers
-                                )
-
-        metadata = ModelMetaDataLSTM(
-                                    embedding_size=embedding_size,
-                                    hidden_size=hidden_size,
-                                    dropout=dropout,
-                                    nlayers=nlayers,
-                                    )
-        metadata.save(os.path.join(save_dir, 'metadata.json'))
+        metadata = ModelMetaDataLSTM()
+        metadata.load(os.path.join(save_dir, 'metadata.json'))
+        model = SiameseLSTMmodel(dropout=metadata.dropout, 
+                        embedding_size=metadata.embedding_size,
+                        hidden_size=metadata.hidden_size,
+                        nlayers=metadata.nlayers
+                        )
 
     elif model_type == 'bert':
         print ("Using BERT model")
@@ -130,6 +163,14 @@ def main(
     print ("Starting testing on test set")
     r_test = clf.test(test_loader)
     print ("Testing done")
+
+    ##############################
+    # loss
+    ##############################
+    plot_learning_curves (os.path.join(save_dir, 'val_loss.npy'), os.path.join(save_dir, 'train_loss.npy'), save_dir)
+
+    import seaborn as sns
+    import matplotlib.pyplot as plt
 
 
     ##############################
@@ -206,14 +247,14 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='training')
     parser.add_argument('--batch_size', type=int, default=256, \
                         help='batch size (default: 128)')
-    parser.add_argument('--save_dir', type=str, default='checkpoints2/siamese_lstm',\
+    parser.add_argument('--save_dir', type=str, default='checkpoints_lessdp',\
                         help='directory to save checkpoints')
-    parser.add_argument('--ndata', type=int, default=10000, \
+    parser.add_argument('--ndata', type=int, default=None, \
                         help='number of data to train (default: None)')
-    parser.add_argument('--data_path', type=str, default='dataset/training_binary', \
+    parser.add_argument('--data_path', type=str, default='dataset', \
                         help='path to data')
-    parser.add_argument('--model_type', type=str, default='siamese_lstm', \
-                        help='model type: bert or lstm', choices=['bert', 'lstm', 'siamese_lstm'])
+    parser.add_argument('--model_type', type=str, default='vanilla_siamese_lstm', \
+                        help='model type: bert or lstm', choices=['bert', 'lstm', 'siamese_lstm', 'vanilla_lstm', 'vanilla_siamese_lstm'])
     args = parser.parse_args()
 
     main(
