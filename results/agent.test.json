@@ -1,0 +1,2457 @@
+{
+ "method": "agent",
+ "split": "test",
+ "precision": 0.9520636655011655,
+ "recall": 0.8719008653383653,
+ "f1": 0.9060700494671027,
+ "perfect": 16,
+ "names": 40,
+ "f1_per_name": [
+  0.896551724137931,
+  0.9999999999999999,
+  0.9999999999999999,
+  0.9999999999999998,
+  0.857142857142857,
+  0.9090909090909091,
+  1.0,
+  0.9411764705882355,
+  0.7727272727272728,
+  1.0,
+  0.9999999999999999,
+  1.0,
+  0.9230769230769229,
+  0.9090909090909091,
+  0.9090909090909091,
+  0.9333333333333333,
+  0.7999999999999999,
+  0.9999999999999999,
+  0.9999999999999998,
+  0.8,
+  0.7407407407407406,
+  0.8636363636363636,
+  0.9999999999999999,
+  0.828,
+  0.686868686868687,
+  0.8571428571428571,
+  0.8227848101265822,
+  0.9189189189189189,
+  0.9999999999999998,
+  0.9999999999999998,
+  1.0,
+  0.9090909090909091,
+  0.9999999999999998,
+  0.9090909090909093,
+  0.511627906976744,
+  1.0,
+  1.0000000000000002,
+  0.843045843045843,
+  0.8430458430458428,
+  0.85752688172043
+ ],
+ "f1_interval": [
+  0.872328711576419,
+  0.9376642270666098
+ ],
+ "calls": 175,
+ "tokens": 126218,
+ "seconds": 2089,
+ "log": [
+  [
+   {
+    "doubt": "merge?",
+    "a": [
+     3
+    ],
+    "b": [
+     5,
+     7
+    ],
+    "similarity": 0.832,
+    "same": true,
+    "reason": "Both folders describe Thomas Lee's military actions in Ireland, his conflicts with local leaders, imprisonment, and service under Lord Deputy FitzWilliam and Russell, with consistent timelines and regional activities.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     0,
+     4
+    ],
+    "b": [
+     2,
+     6
+    ],
+    "similarity": 0.79,
+    "same": false,
+    "reason": "One Thomas Lee was in Lower Canada, serving in Quebec politics and militia, while the other was a U.S. federal judge in South Carolina, born in 1769 and died in 1839\u2014contradictory locations, careers, and timelines.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     1
+    ],
+    "b": [
+     3,
+     5,
+     7
+    ],
+    "similarity": 0.758,
+    "same": false,
+    "reason": "Folder A discusses Thomas Lee as a cousin of Sir Henry Lee, while Folder B describes a man named Lee active in Ireland in the 1580s\u20131590s, involved in military actions and imprisonment\u2014details inconsistent with a familial relation.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     0,
+     4
+    ],
+    "b": [
+     1
+    ],
+    "similarity": 0.736,
+    "same": false,
+    "reason": "Folder A describes a Thomas Lee active in Lower Canada politics and militia in the 1800s, while Folder B mentions Thomas Lee as a cousin of a noble lineage with no political or temporal overlap.  "
+   }
+  ],
+  [
+   {
+    "doubt": "merge?",
+    "a": [
+     0,
+     5
+    ],
+    "b": [
+     3,
+     4
+    ],
+    "similarity": 0.747,
+    "same": false,
+    "reason": "One folder details a battery and printing process inventor in London, the other describes a judicial career in England with marriage and family; careers and life events are incompatible.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     0,
+     5
+    ],
+    "b": [
+     1,
+     2
+    ],
+    "similarity": 0.741,
+    "same": false,
+    "reason": "One folder describes a 19th-century British inventor in Australia with industrial and electrical work, the other describes a 17th-century instrument maker in London who died in 1665\u2014contradictory dates and lifetimes.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     1,
+     2
+    ],
+    "b": [
+     3,
+     4
+    ],
+    "similarity": 0.738,
+    "same": false,
+    "reason": "One Henry Sutton died in 1665, the other was active in 1905\u20131910; different time periods, careers, and life events.  "
+   }
+  ],
+  [
+   {
+    "doubt": "split?",
+    "a": [
+     2
+    ],
+    "b": [
+     1
+    ],
+    "similarity": 0.755,
+    "same": false,
+    "reason": "One folder describes a Black house music producer active in social media and advocacy, the other references a fictional character in a song tribute with no real-life career or personal details.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     8
+    ],
+    "b": [
+     2
+    ],
+    "similarity": 0.867,
+    "same": true,
+    "reason": "Both folders describe a Paul Johnson with a vibrant personality, public presence, and involvement in music production, with health challenges and activism in the house music community.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     3,
+     6,
+     7
+    ],
+    "b": [
+     4
+    ],
+    "similarity": 0.794,
+    "same": true,
+    "reason": "Both folders describe a prominent conservative commentator with strong anti-communist views, admiration for Pinochet and Franco, and involvement in political campaigns; no contradictory dates, locations, or roles.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     2,
+     8
+    ],
+    "b": [
+     1
+    ],
+    "similarity": 0.74,
+    "same": true,
+    "reason": "Both folders refer to the same Paul Johnson, a key figure in house music with a notable personal history and influence on Daft Punk.  "
+   }
+  ],
+  [
+   {
+    "doubt": "merge?",
+    "a": [
+     9
+    ],
+    "b": [
+     12
+    ],
+    "similarity": 0.916,
+    "same": true,
+    "reason": "Both folders describe the same Charles Stewart, born 1775, commissioned in 1791, wounded at Seringapatam in 1792, and served in the 71st Highlanders with a military career aligning with Napoleonic wars.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     3
+    ],
+    "b": [
+     5,
+     6,
+     7
+    ],
+    "similarity": 0.833,
+    "same": true,
+    "reason": "Both folders describe the same Royal Navy officer who served in multiple wars, rose through ranks, represented Ireland in Parliament, and had a political and naval career spanning the early 18th century.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     3,
+     5,
+     6,
+     7
+    ],
+    "b": [
+     9,
+     12
+    ],
+    "similarity": 0.804,
+    "same": false,
+    "reason": "One was a Royal Navy officer in the 18th century, the other a British Army officer in the Napoleonic wars with a different birth year, career, and military service  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     0,
+     11
+    ],
+    "b": [
+     1,
+     8
+    ],
+    "similarity": 0.801,
+    "same": false,
+    "reason": "One folder describes a 1970s Alberta politician, the other a 1918 premier during a different era and party; dates and political context contradict.  "
+   }
+  ],
+  [
+   {
+    "doubt": "split?",
+    "a": [
+     3
+    ],
+    "b": [
+     2
+    ],
+    "similarity": 0.726,
+    "same": false,
+    "reason": "One folder details a union secretary role spanning 1936\u20131972, the other describes a political career starting in 1959 with no ministerial role\u2014contradictory timelines and professions.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     9
+    ],
+    "b": [
+     3
+    ],
+    "similarity": 0.773,
+    "same": false,
+    "reason": "One person studied at Oxford and served in the Colonial Service, the other was a hatter and union secretary with no academic or diplomatic career.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     1,
+     6,
+     7
+    ],
+    "b": [
+     9
+    ],
+    "similarity": 0.76,
+    "same": false,
+    "reason": "Folder A describes a campaign activist focused on debt cancellation in the 1990s, while Folder B describes a colonial administrator and diplomat with a career spanning the 1940s\u20131970s; careers and timelines contradict.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     0,
+     8
+    ],
+    "b": [
+     9
+    ],
+    "similarity": 0.748,
+    "same": false,
+    "reason": "One folder details an 18th-century artist in Ireland and Italy, the other describes a 20th-century Oxford-educated colonial administrator and diplomat; careers, periods, and locations are incompatible.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     1,
+     6,
+     7
+    ],
+    "b": [
+     3
+    ],
+    "similarity": 0.734,
+    "same": false,
+    "reason": "One folder describes a political campaign leader involved in debt cancellation movements, the other describes a union secretary in a hat-making trade with a completely different career path and timeline.  "
+   }
+  ],
+  [
+   {
+    "doubt": "merge?",
+    "a": [
+     1
+    ],
+    "b": [
+     4,
+     5
+    ],
+    "similarity": 0.792,
+    "same": false,
+    "reason": "Folder A describes a 20th-century figure with African and Jamaican experiences, while Folder B details a 19th-century British academic with Cambridge and Harrow connections\u2014contradictory dates and backgrounds  "
+   }
+  ],
+  [
+   {
+    "doubt": "merge?",
+    "a": [
+     1,
+     2
+    ],
+    "b": [
+     3,
+     5,
+     6,
+     7
+    ],
+    "similarity": 0.744,
+    "same": false,
+    "reason": "One is a 19th-century architect from Edinburgh, the other is an 18th-century astronomer and type-founder from Glasgow with no architectural or familial link to Edinburgh.  "
+   }
+  ],
+  [
+   {
+    "doubt": "split?",
+    "a": [
+     7
+    ],
+    "b": [
+     0
+    ],
+    "similarity": 0.666,
+    "same": false,
+    "reason": "One folder mentions a death in 1993 and family members, the other describes a political achievement and a foundation-laying event in a government building project, suggesting different lives and timelines.  "
+   },
+   {
+    "doubt": "split?",
+    "a": [
+     4,
+     5,
+     8
+    ],
+    "b": [
+     2,
+     3
+    ],
+    "similarity": 0.734,
+    "same": false,
+    "reason": "One John Stanley was blind and involved in music and organ playing in England, the other was a Chief Justice in British India with no musical connection or disability.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     0
+    ],
+    "b": [
+     2,
+     3
+    ],
+    "similarity": 0.868,
+    "same": true,
+    "reason": "Both folders describe Sir John Stanley as a Chief Justice in Allahabad, born in Armagh, educated in Armagh and Trinity College, and involved in constructing a new High Court building.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     1
+    ],
+    "b": [
+     0,
+     2,
+     3
+    ],
+    "similarity": 0.804,
+    "same": true,
+    "reason": "Both folders describe Sir John Stanley as a British Indian judicial figure active in Bengal and North-Western Provinces, with overlapping roles in law, governance, and lodge leadership during the early 20th century.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     7
+    ],
+    "b": [
+     4,
+     5,
+     8
+    ],
+    "similarity": 0.728,
+    "same": false,
+    "reason": "Folder A describes a 20th-century figure with a daughter and son in creative fields, while Folder B describes a 18th-century blind musician with a musical career and marriage in 1738; dates and life events are incompatible.  "
+   }
+  ],
+  [
+   {
+    "doubt": "merge?",
+    "a": [
+     0,
+     6
+    ],
+    "b": [
+     1
+    ],
+    "similarity": 0.87,
+    "same": false,
+    "reason": "One was in North Russia and flew with RAF in post-war Britain, the other served in South Africa and France in WWI with RFC \u2013 different locations and periods of service  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     2,
+     7
+    ],
+    "b": [
+     5,
+     8
+    ],
+    "similarity": 0.799,
+    "same": false,
+    "reason": "Thomas cannot have married in 1750 (before 1783) and been a Royal Navy uniform supplier in Gosport and a preacher in the 1740s\u20131750s, as the dates contradict his lifetime and career timeline.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     3,
+     4
+    ],
+    "b": [
+     5,
+     8
+    ],
+    "similarity": 0.737,
+    "same": false,
+    "reason": "One Thomas Williams was in Pennsylvania in the 1800s, the other was in London in the 1700s with a different career and life timeline.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     0,
+     6
+    ],
+    "b": [
+     2,
+     7
+    ],
+    "similarity": 0.731,
+    "same": false,
+    "reason": "Folder A describes a military career spanning 1918 to 1956, while Folder B describes a 18th-century merchant and family in Nottingham with marriages and children from 1750\u20131799; dates and life events are incompatible.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     2,
+     7
+    ],
+    "b": [
+     3,
+     4
+    ],
+    "similarity": 0.729,
+    "same": false,
+    "reason": "Folder A describes Thomas Williams active in the 1780s\u20131800s in England, while Folder B describes a Thomas Williams active in the 1830s\u20131870s in the United States; dates and locations are incompatible.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     1
+    ],
+    "b": [
+     2,
+     7
+    ],
+    "similarity": 0.721,
+    "same": false,
+    "reason": "Folder A describes a World War I military career in 1916\u20131917, while Folder B details a 18th-century merchant and family in the 1700s, with no overlap in time or life events.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     0,
+     6
+    ],
+    "b": [
+     5,
+     8
+    ],
+    "similarity": 0.72,
+    "same": false,
+    "reason": "One folder describes a RAF flight commander active in the 1910s\u20131950s, the other a 18th-century preacher with no overlap in time or career.  "
+   }
+  ],
+  [
+   {
+    "doubt": "merge?",
+    "a": [
+     0,
+     6
+    ],
+    "b": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "similarity": 0.751,
+    "same": false,
+    "reason": "One is a Canadian radio/TV actor active in Vancouver (1970s\u20132000s), the other is an American meteorologist and TV host in Wisconsin (1954\u20131978) with no overlap in time or career.  "
+   }
+  ],
+  [],
+  [
+   {
+    "doubt": "split?",
+    "a": [
+     3,
+     5
+    ],
+    "b": [
+     0,
+     2,
+     6
+    ],
+    "similarity": 0.726,
+    "same": false,
+    "reason": "Folder A describes a 20th-century Labour politician acting as PM in 1974, while Folder B details a 19th-century MP with legal and criminal issues, including death in 1921\u2014dates and events incompatible.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     1
+    ],
+    "b": [
+     3,
+     5
+    ],
+    "similarity": 0.813,
+    "same": true,
+    "reason": "Both folders describe Hugh Watt's health issues and political role, including hospitalizations, diabetes, and acting as PM after a leadership vacancy in 1974.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     4,
+     7
+    ],
+    "b": [
+     0,
+     2,
+     6
+    ],
+    "similarity": 0.775,
+    "same": false,
+    "reason": "One lived in British Columbia and Canada's mining districts, the other in Glasgow, Scotland, and was involved in political and legal scandals with a wife in London; different lives, locations, and events.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     1,
+     3,
+     5
+    ],
+    "b": [
+     0,
+     2,
+     6
+    ],
+    "similarity": 0.732,
+    "same": false,
+    "reason": "Folder A describes a political figure active in the 1960s\u20131970s, while Folder B describes someone active in the 1880s\u20131920s with a different life timeline and events (e.g., murder conviction, death in 1921).  "
+   }
+  ],
+  [
+   {
+    "doubt": "merge?",
+    "a": [
+     1
+    ],
+    "b": [
+     3,
+     4
+    ],
+    "similarity": 0.776,
+    "same": false,
+    "reason": "Folder A describes Edward Hull married in 1857 with children, while Folder B refers to an Edward Hull active in art exhibitions from 1827, a wood-engraver, and a different lineage; dates and careers contradict.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     1
+    ],
+    "b": [
+     6
+    ],
+    "similarity": 0.74,
+    "same": false,
+    "reason": "Folder A describes a British-born married man with children and a family in Cheltenham, while Folder B describes an Irish geologist and academic with no mention of marriage or family; the careers and backgrounds are incompatible.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     0,
+     2,
+     5
+    ],
+    "b": [
+     1
+    ],
+    "similarity": 0.736,
+    "same": false,
+    "reason": "Folder A describes a 15th-century military figure died in 1453, Folder B describes a 19th-century person married in 1857 with children; dates and historical context are incompatible.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     3,
+     4
+    ],
+    "b": [
+     6
+    ],
+    "similarity": 0.734,
+    "same": false,
+    "reason": "One is a 19th-century illustrator and wood-engraver, the other is an Irish geologist and professor\u2014different professions, regions, and time periods.  "
+   }
+  ],
+  [
+   {
+    "doubt": "merge?",
+    "a": [
+     0,
+     1
+    ],
+    "b": [
+     5
+    ],
+    "similarity": 0.768,
+    "same": false,
+    "reason": "One is a British soldier awarded Victoria Cross in India during the Indian Mutiny, the other is a physician and administrator in Zanzibar involved in ending the slave trade\u2014different careers, locations, and time periods.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     0,
+     1
+    ],
+    "b": [
+     2,
+     3
+    ],
+    "similarity": 0.728,
+    "same": false,
+    "reason": "One John Kirk was a British soldier awarded the Victoria Cross in 1857, the other was a 18th-century historian and collector of historical documents, with no overlap in dates or occupations.  "
+   }
+  ],
+  [
+   {
+    "doubt": "merge?",
+    "a": [
+     3
+    ],
+    "b": [
+     4
+    ],
+    "similarity": 0.824,
+    "same": false,
+    "reason": "Folder A describes Arthur Raymond Black as active from 1983 to 2002, while Folder B places a younger Arthur Black in Toronto in the 1960s, creating a chronological contradiction.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     0,
+     5
+    ],
+    "b": [
+     2
+    ],
+    "similarity": 0.807,
+    "same": false,
+    "reason": "Folder B describes a suicide in 1893 and a daughter born in 1887, contradicting Folder A's birth year (implied 1888) and career as a lace manufacturer and civic leader.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     2
+    ],
+    "b": [
+     4
+    ],
+    "similarity": 0.772,
+    "same": false,
+    "reason": "One folder describes a man who died in 1893 and had a daughter born in 1887, while the other describes a man born around 1920s who moved to Ontario and studied journalism\u2014contradictory dates and life events  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     1
+    ],
+    "b": [
+     2
+    ],
+    "similarity": 0.742,
+    "same": true,
+    "reason": "Both folders describe Arthur Black as a man with academic interests, family connections, and a tragic end involving suicide and family; no contradictory dates, locations, or careers are present.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     0,
+     5
+    ],
+    "b": [
+     1,
+     2
+    ],
+    "similarity": 0.733,
+    "same": false,
+    "reason": "One Arthur Black was a lace manufacturer and mayor of Nottingham, the other was a mathematician and suicide victim with ties to evolutionary theory and family in Brighton\u2014contradictory careers, locations, and events  "
+   }
+  ],
+  [
+   {
+    "doubt": "merge?",
+    "a": [
+     0,
+     5
+    ],
+    "b": [
+     1,
+     3,
+     4,
+     6
+    ],
+    "similarity": 0.803,
+    "same": false,
+    "reason": "One Joseph Byrne was a Labor politician in 1930s NSW, the other was a priest active in the 1860s\u20131890s in Bathurst; different careers, time periods, and locations.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     2
+    ],
+    "b": [
+     7
+    ],
+    "similarity": 0.768,
+    "same": false,
+    "reason": "One folder describes a governor in Sierra Leone in the 20th century, the other describes a British military officer in Ireland during World War I\u2014different locations, roles, and time periods.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     1,
+     3,
+     4,
+     6
+    ],
+    "b": [
+     7
+    ],
+    "similarity": 0.753,
+    "same": false,
+    "reason": "Folder A describes a priest active in Australia from 1869\u20131896, while Folder B describes a military officer in Ireland from 1916\u20131920; dates, locations, and careers are incompatible.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     0,
+     5
+    ],
+    "b": [
+     7
+    ],
+    "similarity": 0.749,
+    "same": false,
+    "reason": "One folder details a Labor politician in Australia during the 1930s, the other describes a British military officer during the Easter Rising\u2014different careers, countries, and time periods.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     0,
+     5
+    ],
+    "b": [
+     2
+    ],
+    "similarity": 0.74,
+    "same": false,
+    "reason": "One Joseph Byrne was an Australian politician in the 1930s, the other was a governor of Sierra Leone with no overlap in time or role  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     1,
+     3,
+     4,
+     6
+    ],
+    "b": [
+     2
+    ],
+    "similarity": 0.737,
+    "same": false,
+    "reason": "One folder details a Catholic priest in Australia during the 19th century, the other describes a governor in Sierra Leone with no overlap in time, location, or role.  "
+   }
+  ],
+  [
+   {
+    "doubt": "merge?",
+    "a": [
+     0
+    ],
+    "b": [
+     3,
+     5
+    ],
+    "similarity": 0.833,
+    "same": false,
+    "reason": "Folder A describes racing in 1949 with a Blue Crown Spark Plug team and a teammate named Rose, while Folder B details wins from 1937\u20131941 and a 2005 Hall of Fame induction, with a 2020 race named after him\u2014dates and events contradict each other.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     4
+    ],
+    "b": [
+     6
+    ],
+    "similarity": 0.818,
+    "same": false,
+    "reason": "One is a 200m dash competitor in the 20th century, the other a 400m medallist at the 1900 Olympics\u2014contradictory events, times, and periods  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     3,
+     5
+    ],
+    "b": [
+     4
+    ],
+    "similarity": 0.754,
+    "same": false,
+    "reason": "One folder details a racing career spanning 1937\u20131941 with championships and wins; the other describes a track athlete competing in 200m and 60m dashes in the 2000s.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     1,
+     2
+    ],
+    "b": [
+     3,
+     5
+    ],
+    "similarity": 0.731,
+    "same": false,
+    "reason": "One was a baseball player in the 1910s\u20131940s, the other a sprint car racer in the 1930s\u20131940s with no overlap in career or region.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     1,
+     2
+    ],
+    "b": [
+     6
+    ],
+    "similarity": 0.723,
+    "same": false,
+    "reason": "One person couldn't be a baseball player in 1919\u20131941 and a 26-year-old Olympic medallist in 1900; dates and careers contradict.  "
+   }
+  ],
+  [
+   {
+    "doubt": "merge?",
+    "a": [
+     6
+    ],
+    "b": [
+     9
+    ],
+    "similarity": 0.794,
+    "same": true,
+    "reason": "Both folders refer to John Moore, a British general who died at the Battle of Corunna in 1809, with consistent details about his death and legacy.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     4,
+     8,
+     11
+    ],
+    "b": [
+     5,
+     12,
+     14
+    ],
+    "similarity": 0.785,
+    "same": false,
+    "reason": "One Moore was born in England and lived in Illinois, the other born in Indiana, trained as a doctor, and served in military medical roles during the Civil War\u2014contradictory origins, careers, and timelines.  "
+   }
+  ],
+  [
+   {
+    "doubt": "merge?",
+    "a": [
+     0,
+     2
+    ],
+    "b": [
+     1,
+     6
+    ],
+    "similarity": 0.734,
+    "same": false,
+    "reason": "Folder A describes a mathematician active in the 18th\u2013early 19th century, while Folder B describes a music educator in the late 19th\u2013early 20th century with a completely different career and timeline.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     1,
+     6
+    ],
+    "b": [
+     3,
+     4,
+     5
+    ],
+    "similarity": 0.729,
+    "same": false,
+    "reason": "Folder A describes a music educator and organist in St. John's active in the 1880s\u20131900s, while Folder B describes an architect in England active from 1929 onward with no overlap in career or location.  "
+   }
+  ],
+  [
+   {
+    "doubt": "split?",
+    "a": [
+     5
+    ],
+    "b": [
+     1
+    ],
+    "similarity": 0.653,
+    "same": false,
+    "reason": "Folder A describes a collaborator in musical adaptations, while Folder B details a personal life and family, with no overlap in career or timeline that aligns with a single Robert E. Lee.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     2,
+     3
+    ],
+    "b": [
+     6
+    ],
+    "similarity": 0.802,
+    "same": false,
+    "reason": "Folder A describes Robert E. Lee born in 1801, Folder B describes one born in 1912 \u2013 impossible for same person due to contradictory birth dates.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     0,
+     4
+    ],
+    "b": [
+     6
+    ],
+    "similarity": 0.756,
+    "same": false,
+    "reason": "Folder A describes a federal commissioner serving from 1953 to 1981, while Folder B describes a man born in 1912, which contradicts the timeline and career details.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     0,
+     4
+    ],
+    "b": [
+     2,
+     3
+    ],
+    "similarity": 0.743,
+    "same": false,
+    "reason": "Folder A describes a federal commissioner and FBI agent active in the 20th century, while Folder B describes a 19th-century West Point graduate; the dates, careers, and historical contexts contradict.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     0,
+     4
+    ],
+    "b": [
+     1
+    ],
+    "similarity": 0.727,
+    "same": false,
+    "reason": "One folder describes a federal commissioner in the 1950s\u20131980s, the other mentions a marriage to an actress and children in the 1940s\u20131994; dates and life events contradict.  "
+   }
+  ],
+  [
+   {
+    "doubt": "split?",
+    "a": [
+     5
+    ],
+    "b": [
+     4
+    ],
+    "similarity": 0.743,
+    "same": false,
+    "reason": "One Thomas Hammond served in the Boer War in the 1890s, the other was active in 1652 during Cromwell's campaigns\u2014impossible for one lifetime.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     2
+    ],
+    "b": [
+     5
+    ],
+    "similarity": 0.846,
+    "same": true,
+    "reason": "Both folders describe Thomas Hammond as a British long-distance walker active in the 1900s, with overlapping events like the London-to-Brighton walk and involvement in walking clubs, consistent with a single life.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     0,
+     3
+    ],
+    "b": [
+     1
+    ],
+    "similarity": 0.84,
+    "same": false,
+    "reason": "One Thomas Hammond died in the 1681 Trondheim fire, but the other was born in Suffolk and settled in Trondheim in the 17th century\u2014dates and locations conflict.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     1
+    ],
+    "b": [
+     4
+    ],
+    "similarity": 0.79,
+    "same": false,
+    "reason": "One was in Trondheim in the 17th century involved in timber trade, the other was in Scotland in 1652 serving under Cromwell\u2014contradictory locations and roles  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     0,
+     3
+    ],
+    "b": [
+     4
+    ],
+    "similarity": 0.79,
+    "same": false,
+    "reason": "One Thomas Hammond died in 1681 in Trondheim, while the other was active in Scotland in 1652, contradicting the timeline and events of their lives.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     1
+    ],
+    "b": [
+     2,
+     5
+    ],
+    "similarity": 0.757,
+    "same": false,
+    "reason": "One Thomas Hammond lived in 17th century Norway, the other was active in early 20th century UK with Olympic and walking career  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     2,
+     5
+    ],
+    "b": [
+     4
+    ],
+    "similarity": 0.735,
+    "same": false,
+    "reason": "Folder B describes a military figure in 17th century Scotland, contradicting Folder A's 1908 Olympic athlete and 19th-century Boer War service.  "
+   }
+  ],
+  [
+   {
+    "doubt": "split?",
+    "a": [
+     1,
+     3,
+     9
+    ],
+    "b": [
+     7
+    ],
+    "similarity": 0.702,
+    "same": true,
+    "reason": "Both folders describe Richard Shepherd's political career and personal life, including marriage, children, and roles in Parliament, with consistent dates and events (e.g., 1970 candidacy, 1979 election, marriages in 1954/1979).  "
+   },
+   {
+    "doubt": "split?",
+    "a": [
+     4,
+     8
+    ],
+    "b": [
+     5
+    ],
+    "similarity": 0.709,
+    "same": true,
+    "reason": "Both folders describe a Richard Shepherd who worked at MCA, formed a production company with Martin Jurow, made films with Marlon Brando, and changed his name from Richard Allen Silberman in the 1950s.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     0,
+     2,
+     6,
+     10
+    ],
+    "b": [
+     1,
+     3,
+     7,
+     9
+    ],
+    "similarity": 0.72,
+    "same": false,
+    "reason": "One is a chef involved in culinary innovation and honors, the other is a Conservative politician with a career in Parliament and family details\u2014contradictory professions and life events  "
+   }
+  ],
+  [],
+  [
+   {
+    "doubt": "merge?",
+    "a": [
+     2,
+     5
+    ],
+    "b": [
+     7
+    ],
+    "similarity": 0.766,
+    "same": false,
+    "reason": "Folder A describes a William Martin born in 1767, while Folder B describes one born around 1446\u2014over 300 years apart with different careers and locations.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     1,
+     3,
+     8
+    ],
+    "b": [
+     2,
+     5
+    ],
+    "similarity": 0.755,
+    "same": false,
+    "reason": "Folder A describes a man born in 1806 in Virginia, active in Tennessee tobacco trade and railroad lobbying; Folder B describes a man born in 1767 in Mansfield, with Irish theatrical and artistic background\u2014contradictory dates, locations, and professions.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     2,
+     5
+    ],
+    "b": [
+     6,
+     9
+    ],
+    "similarity": 0.75,
+    "same": false,
+    "reason": "Folder A describes a William Martin born in 1767 who died in 1797, while Folder B describes a William Martin active in the 1810s\u20131830s, with inventions and public lectures\u2014contradicting the timeline and life events.  "
+   }
+  ],
+  [
+   {
+    "doubt": "merge?",
+    "a": [
+     0,
+     2
+    ],
+    "b": [
+     10
+    ],
+    "similarity": 0.797,
+    "same": false,
+    "reason": "Folder A describes a political figure active in the 1660s, while Folder B refers to a later figure (dying in the 1690s) with posthumous wills and charitable foundations; dates and life events conflict.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     0,
+     2
+    ],
+    "b": [
+     1,
+     3,
+     4,
+     6,
+     7,
+     9,
+     11
+    ],
+    "similarity": 0.796,
+    "same": false,
+    "reason": "Folder A describes a man baptised in 1634 who entered Parliament in 1665 and studied at Oxford, while Folder B describes a military engineer active in 1644\u20131646, knighted in 1644, and involved in the Siege of Boulogne\u2014dates and events inconsistent with one lifetime.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     1,
+     3,
+     4,
+     6,
+     7,
+     9,
+     11
+    ],
+    "b": [
+     5
+    ],
+    "similarity": 0.786,
+    "same": false,
+    "reason": "Folder A describes a William Godolphin active in the 1640s with military service and knighthood, while Folder B traces a Thomas Godolphin from 1520 with no overlap in dates or events; different generations and no shared life events.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     0,
+     2
+    ],
+    "b": [
+     5
+    ],
+    "similarity": 0.777,
+    "same": false,
+    "reason": "Folder A describes a William Godolphin born 1634, educated in the 1660s, active in Parliament and correspondence with Lady Giffard in the 1660s; Folder B describes Thomas Godolphin born 1520, a different generation and lineage, with no overlap in dates or events.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     1,
+     3,
+     4,
+     6,
+     7,
+     9,
+     11
+    ],
+    "b": [
+     8
+    ],
+    "similarity": 0.774,
+    "same": false,
+    "reason": "Folder A describes a military figure active in the 1640s\u20131646, while Folder B describes a tin trader offering wrestlers to Henry VIII, a timeline and role that contradict the military career and family background in Folder A.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     5
+    ],
+    "b": [
+     10
+    ],
+    "similarity": 0.77,
+    "same": false,
+    "reason": "Folder A describes Thomas Godolphin (1520\u2013?) in a naval/governor role, while Folder B describes a William Godolphin (d. 1697) involved in wills and founding schools\u2014different time periods and roles.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     0,
+     2
+    ],
+    "b": [
+     8
+    ],
+    "similarity": 0.743,
+    "same": false,
+    "reason": "Folder A describes a 17th-century politician active in Parliament and diplomatic circles, while Folder B references a figure interacting with Thomas Cromwell (15th century) and Henry VIII, which is chronologically impossible.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     1,
+     3,
+     4,
+     6,
+     7,
+     9,
+     11
+    ],
+    "b": [
+     10
+    ],
+    "similarity": 0.739,
+    "same": false,
+    "reason": "Folder A describes a military figure active in the 1640s\u20131646, while Folder B describes a late 17th-century nobleman involved in wills and charity, with no overlap in dates or events.  "
+   }
+  ],
+  [
+   {
+    "doubt": "merge?",
+    "a": [
+     6
+    ],
+    "b": [
+     11
+    ],
+    "similarity": 0.898,
+    "same": false,
+    "reason": "Folder A describes a player joining Blackpool in 1928, while Folder B's career ends by 1923; the timelines conflict.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     2,
+     3,
+     7
+    ],
+    "b": [
+     5
+    ],
+    "similarity": 0.755,
+    "same": false,
+    "reason": "Folder A details a political career in New South Wales in the 1840s\u20131850s, while Folder B describes family relationships and business roles in Western Australia, with no overlap in timeline or profession.  "
+   }
+  ],
+  [
+   {
+    "doubt": "merge?",
+    "a": [
+     4,
+     5
+    ],
+    "b": [
+     7
+    ],
+    "similarity": 0.894,
+    "same": false,
+    "reason": "Folder A describes a lineage through John Seymour (c. 1425\u20131463) and Margaret Seymour, while Folder B describes a Seymour marrying Elizabeth Darrell and having children; no overlap in dates, family, or roles  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     2,
+     3
+    ],
+    "b": [
+     7
+    ],
+    "similarity": 0.854,
+    "same": true,
+    "reason": "Folder A describes a knight serving Henry VII and VIII and father of Jane Seymour, while Folder B describes a man married to Elizabeth Darrell with children, matching the family tree but lacking key dates and roles; no contradiction in lineage, but no overlap in career or timeline.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     2,
+     3,
+     7
+    ],
+    "b": [
+     4,
+     5
+    ],
+    "similarity": 0.867,
+    "same": false,
+    "reason": "Folder A describes a John Seymour knighted in 1492 and father of Jane Seymour, while Folder B describes a John Seymour born c. 1425, father of a Margaret Seymour who married Nicholas Wadham\u2014contradicting the timeline and familial roles.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     1
+    ],
+    "b": [
+     4,
+     5
+    ],
+    "similarity": 0.807,
+    "same": false,
+    "reason": "Folder A refers to a burial record from 1500+ involving John Seymour knighted, linked to Wentworth; Folder B describes a lineage with a son born c. 1425\u20131463 and a daughter Margaret married to Wadham, no overlap in dates or roles.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     0,
+     6
+    ],
+    "b": [
+     4,
+     5
+    ],
+    "similarity": 0.786,
+    "same": false,
+    "reason": "One John Seymour born c. 1425 and another born in 1954 have conflicting dates and life contexts; no overlap in timeline or background.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     0,
+     6
+    ],
+    "b": [
+     2,
+     3,
+     7
+    ],
+    "similarity": 0.78,
+    "same": false,
+    "reason": "Folder A describes a 20th-century English sailor and artist, while Folder B describes a 15th-16th-century knight and courtier; their dates, careers, and historical contexts are incompatible.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     1
+    ],
+    "b": [
+     2,
+     3,
+     7
+    ],
+    "similarity": 0.779,
+    "same": true,
+    "reason": "Folder A mentions a death in 1510 (MVCX = 1510) and a knighted ancestor, while Folder B describes a 15th-century career and father of Jane Seymour, with dates and events spanning 1492\u20131532, matching a single life span and roles.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     1,
+     2,
+     3,
+     7
+    ],
+    "b": [
+     4,
+     5
+    ],
+    "similarity": 0.852,
+    "same": false,
+    "reason": "Folder A describes a knight active in the 1490s\u20131530s, while Folder B's John Seymour died in 1463, making the timelines incompatible.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     0,
+     6
+    ],
+    "b": [
+     1,
+     2,
+     3,
+     7
+    ],
+    "similarity": 0.765,
+    "same": false,
+    "reason": "Folder A describes a 20th-century English boat traveler and artist; Folder B describes a 15th-16th century knight and courtier; their dates, careers, and historical contexts are incompatible.  "
+   }
+  ],
+  [
+   {
+    "doubt": "merge?",
+    "a": [
+     2,
+     5
+    ],
+    "b": [
+     4,
+     9
+    ],
+    "similarity": 0.818,
+    "same": false,
+    "reason": "One George Lewis played rugby in the 1920s\u20131930s, while the other was a footballer active from 1937\u20131946, with conflicting positions and careers; dates and sports do not align.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     0,
+     3,
+     6
+    ],
+    "b": [
+     1
+    ],
+    "similarity": 0.809,
+    "same": false,
+    "reason": "Folder A describes a jazz musician active in the 1920s\u20131950s with specific band memberships and international tours, while Folder B details a dockworker with injuries and bedside practice\u2014contradicting the career trajectory and timeline.  "
+   }
+  ],
+  [
+   {
+    "doubt": "merge?",
+    "a": [
+     1,
+     6
+    ],
+    "b": [
+     2,
+     4
+    ],
+    "similarity": 0.755,
+    "same": false,
+    "reason": "Folder A describes a man born in 1814 in Vermont, while Folder B describes someone born in 1879 in New Zealand; the dates and origins are incompatible.  "
+   }
+  ],
+  [],
+  [
+   {
+    "doubt": "merge?",
+    "a": [
+     0,
+     1,
+     5,
+     7
+    ],
+    "b": [
+     2,
+     6
+    ],
+    "similarity": 0.738,
+    "same": false,
+    "reason": "One David Mitchell was born in 1940 in Wellington and involved in poetry and cricket; the other was a UK politician born earlier, served in government, and lived in England.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     2,
+     6
+    ],
+    "b": [
+     3,
+     4
+    ],
+    "similarity": 0.728,
+    "same": false,
+    "reason": "Folder A describes a political career spanning the 1950s\u20131990s in the UK, while Folder B details a 19th-century Australian quarry owner and builder with no political involvement or UK ties.  "
+   }
+  ],
+  [
+   {
+    "doubt": "merge?",
+    "a": [
+     2,
+     5,
+     6
+    ],
+    "b": [
+     3,
+     4
+    ],
+    "similarity": 0.823,
+    "same": false,
+    "reason": "One died in 1739, the other in 1700; different careers (MP vs. preacher); different lifetimes and regions.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     0,
+     1
+    ],
+    "b": [
+     7
+    ],
+    "similarity": 0.802,
+    "same": false,
+    "reason": "Folder A details a civil engineer and politician active in Ireland from 1868 to 1913, while Folder B describes a peat fuelled power station project in the 1930s, inconsistent with the timeline and career.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     0,
+     1
+    ],
+    "b": [
+     2,
+     5,
+     6
+    ],
+    "similarity": 0.746,
+    "same": false,
+    "reason": "One John Griffith was active in Ireland in the 19th century, the other in 18th century Wales with no overlap in dates or careers  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     0,
+     1
+    ],
+    "b": [
+     3,
+     4
+    ],
+    "similarity": 0.735,
+    "same": false,
+    "reason": "Folder A describes a 19th-century engineer in Ireland, while Folder B describes a 17th-century Protestant preacher imprisoned for religious dissent; their dates, careers, and historical contexts are incompatible.  "
+   }
+  ],
+  [],
+  [
+   {
+    "doubt": "merge?",
+    "a": [
+     1,
+     2,
+     8
+    ],
+    "b": [
+     3
+    ],
+    "similarity": 0.887,
+    "same": false,
+    "reason": "One folder details a cricketer's playing career in the 1910s\u20131920s, the other mentions a later role as Chairman in the 1940s and death in 1977, which extends beyond the playing career.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     3
+    ],
+    "b": [
+     5,
+     6
+    ],
+    "similarity": 0.736,
+    "same": false,
+    "reason": "One Keith Wilson was involved in cricket and UK politics, the other was an Australian politician and lawyer with no connection to cricket.  "
+   }
+  ],
+  [
+   {
+    "doubt": "merge?",
+    "a": [
+     0,
+     4,
+     5,
+     6
+    ],
+    "b": [
+     2,
+     3
+    ],
+    "similarity": 0.853,
+    "same": false,
+    "reason": "Folder A describes Henry Arthur Herbert dying in 1901 and inheriting Muckross in the 1870s, while Folder B describes a younger Henry Arthur Herbert (grandson) who built Muckross House in 1861 and served as Chief Secretary for Ireland\u2014contradicting the timeline and roles.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     1
+    ],
+    "b": [
+     2,
+     3
+    ],
+    "similarity": 0.761,
+    "same": false,
+    "reason": "Folder A describes a Henry Arthur Herbert who divorced in the 1880s and had children, while Folder B describes a Henry Arthur Herbert (the younger) born in the 1800s, a grandson of another Henry Arthur Herbert, with a different timeline and family connections.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     0,
+     4,
+     5,
+     6
+    ],
+    "b": [
+     1
+    ],
+    "similarity": 0.743,
+    "same": false,
+    "reason": "Folder A describes Henry Arthur Herbert's life centered on Muckross Estate, death in 1901, and burial in Killegy; Folder B mentions a divorce, children, and a second wife, but no estate or death date, creating a mismatch in personal details and timeline.  "
+   }
+  ],
+  [],
+  [
+   {
+    "doubt": "split?",
+    "a": [
+     0,
+     7
+    ],
+    "b": [
+     2
+    ],
+    "similarity": 0.741,
+    "same": true,
+    "reason": "Folder A describes a soldier and colonial administrator in Quebec who died in 1789, while Folder B mentions a marriage and a legal case involving inheritance, consistent with the same person's family life.  "
+   },
+   {
+    "doubt": "split?",
+    "a": [
+     1,
+     5,
+     6,
+     8
+    ],
+    "b": [
+     3,
+     4
+    ],
+    "similarity": 0.675,
+    "same": false,
+    "reason": "Folder A describes a naval officer active from 1815 to 1858, while Folder B describes a wealthy landowner who died in 1811, contradicting the timeline and career.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     0,
+     2,
+     7
+    ],
+    "b": [
+     3,
+     4
+    ],
+    "similarity": 0.746,
+    "same": false,
+    "reason": "Different death years (1789 vs 1811), different locations, careers, and family relationships contradict a single life.  "
+   }
+  ],
+  [
+   {
+    "doubt": "merge?",
+    "a": [
+     5,
+     7
+    ],
+    "b": [
+     11
+    ],
+    "similarity": 0.782,
+    "same": false,
+    "reason": "Different universities (Oxford vs Cambridge), different careers (cricket and military vs religious), and different life paths contradict the same person.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     0,
+     2,
+     6,
+     8,
+     9,
+     10
+    ],
+    "b": [
+     11
+    ],
+    "similarity": 0.766,
+    "same": false,
+    "reason": "One folder describes a political figure in 19th century Australia who died in 1852, the other describes a clergyman educated in Cambridge who became a priest in the 1800s\u2014contradictory locations, careers, and timelines  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     4,
+     12
+    ],
+    "b": [
+     11
+    ],
+    "similarity": 0.762,
+    "same": false,
+    "reason": "Folder A describes a 18th-century composer in London, while Folder B describes a clergyman educated at Cambridge with a legal background\u2014contradictory careers, locations, and time periods.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     0,
+     2,
+     6,
+     8,
+     9,
+     10
+    ],
+    "b": [
+     5,
+     7
+    ],
+    "similarity": 0.731,
+    "same": false,
+    "reason": "One Richard Jones was in Australia in the 1850s, the other was in England playing cricket in the 1890s with military service in the early 1900s; different timelines, locations, and careers.  "
+   }
+  ],
+  [
+   {
+    "doubt": "split?",
+    "a": [
+     5,
+     7,
+     10
+    ],
+    "b": [
+     11
+    ],
+    "similarity": 0.692,
+    "same": false,
+    "reason": "Folder A describes a politician active in the 1920s\u20131930s, while Folder B mentions a founding of a lectureship in 1904, which predates the political career in Folder A by two decades and involves a different field (physiology).  "
+   },
+   {
+    "doubt": "split?",
+    "a": [
+     12
+    ],
+    "b": [
+     9
+    ],
+    "similarity": 0.755,
+    "same": false,
+    "reason": "One folder describes work in 1893 on adrenal glands with Sch\u00e4fer, the other mentions qualification in 1865 and MD in 1873, which predate the 1893 work by 20+ years and conflict in timeline.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     11
+    ],
+    "b": [
+     12
+    ],
+    "similarity": 0.842,
+    "same": true,
+    "reason": "Both folders describe George Oliver as a physiologist active in the late 19th and early 20th centuries, working at University College London, studying adrenal glands, and founding a lectureship in physiology.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     0,
+     1,
+     3,
+     4,
+     6,
+     8
+    ],
+    "b": [
+     9
+    ],
+    "similarity": 0.787,
+    "same": false,
+    "reason": "Folder A describes a Catholic priest born in 1781, while Folder B describes a medical doctor born in 1865 with no religious or historical connections to Catholicism or the 19th century.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     0,
+     1,
+     3,
+     4,
+     6,
+     8
+    ],
+    "b": [
+     2
+    ],
+    "similarity": 0.761,
+    "same": false,
+    "reason": "Folder A describes a Catholic priest active in England until 1844, while Folder B describes a playwright associated with Freemasonry and theatre, with no overlap in dates, religion, or profession.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     11,
+     12
+    ],
+    "b": [
+     9
+    ],
+    "similarity": 0.758,
+    "same": true,
+    "reason": "Both folders describe a medical scientist active in physiology, trained at University College, London, with work on adrenal glands and instruments like the haemoglobinometer, linking to the same career and timeline.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     0,
+     1,
+     3,
+     4,
+     6,
+     8
+    ],
+    "b": [
+     5,
+     7,
+     10
+    ],
+    "similarity": 0.734,
+    "same": false,
+    "reason": "Folder A describes a 18th\u201319th century Catholic priest; Folder B describes a 20th-century Labour MP and barrister; dates, careers, and contexts are incompatible.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     0,
+     1,
+     3,
+     4,
+     6,
+     8
+    ],
+    "b": [
+     9,
+     11,
+     12
+    ],
+    "similarity": 0.725,
+    "same": false,
+    "reason": "Folder A describes a Catholic priest born in 1781, active in the early 19th century, while Folder B describes a medical scientist born in 1865, active in the late 19th and early 20th century\u2014contradicting dates and professions.  "
+   }
+  ],
+  [
+   {
+    "doubt": "split?",
+    "a": [
+     0,
+     5
+    ],
+    "b": [
+     3
+    ],
+    "similarity": 0.754,
+    "same": false,
+    "reason": "One Taylor was in northern Ontario involved in hardware and mining, the other was a cartoonist in Toronto and moved to the U.S. in 1935; different careers, regions, and timelines.  "
+   },
+   {
+    "doubt": "split?",
+    "a": [
+     8,
+     10
+    ],
+    "b": [
+     1,
+     11
+    ],
+    "similarity": 0.609,
+    "same": false,
+    "reason": "One is a politician in Ontario who died in 1970, the other is a philosopher with a PhD from Brown University, active in the 1960s\u20131990s, and wrote on Schopenhauer\u2014contradictory careers and timelines  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     0,
+     5
+    ],
+    "b": [
+     8,
+     10
+    ],
+    "similarity": 0.823,
+    "same": false,
+    "reason": "One folder describes a community businessman in northern Ontario with wartime service and hospital board roles; the other describes a politician in Ontario who died in Connecticut and donated art to the National Gallery.  "
+   },
+   {
+    "doubt": "merge?",
+    "a": [
+     3
+    ],
+    "b": [
+     8,
+     10
+    ],
+    "similarity": 0.775,
+    "same": false,
+    "reason": "One folder describes a cartoonist who moved to the U.S. and worked in media, the other describes a politician elected in 1963 who served in Ontario's legislature and died in 1970 \u2013 incompatible careers and timelines  "
+   }
+  ]
+ ],
+ "folders": [
+  [
+   0,
+   1,
+   2,
+   3,
+   0,
+   3,
+   2,
+   3
+  ],
+  [
+   0,
+   1,
+   1,
+   2,
+   2,
+   0
+  ],
+  [
+   0,
+   2,
+   2,
+   1,
+   1,
+   0,
+   1,
+   1,
+   2,
+   0
+  ],
+  [
+   0,
+   1,
+   2,
+   3,
+   2,
+   3,
+   3,
+   3,
+   1,
+   4,
+   2,
+   0,
+   4
+  ],
+  [
+   0,
+   1,
+   5,
+   4,
+   2,
+   2,
+   1,
+   1,
+   0,
+   3
+  ],
+  [
+   0,
+   1,
+   2,
+   0,
+   3,
+   3
+  ],
+  [
+   0,
+   1,
+   1,
+   2,
+   0,
+   2,
+   2,
+   2
+  ],
+  [
+   0,
+   0,
+   0,
+   0,
+   3,
+   3,
+   1,
+   2,
+   3
+  ],
+  [
+   0,
+   1,
+   2,
+   3,
+   3,
+   4,
+   0,
+   2,
+   4
+  ],
+  [
+   0,
+   1,
+   1,
+   1,
+   2,
+   1,
+   0,
+   2
+  ],
+  [
+   0,
+   0,
+   0,
+   1,
+   2,
+   1,
+   2,
+   0,
+   1,
+   2
+  ],
+  [
+   2,
+   0,
+   2,
+   0,
+   1,
+   0,
+   2,
+   1
+  ],
+  [
+   0,
+   1,
+   0,
+   2,
+   2,
+   0,
+   3
+  ],
+  [
+   0,
+   0,
+   1,
+   1,
+   2,
+   3
+  ],
+  [
+   0,
+   1,
+   1,
+   2,
+   3,
+   0
+  ],
+  [
+   0,
+   1,
+   2,
+   1,
+   1,
+   0,
+   1,
+   3
+  ],
+  [
+   0,
+   1,
+   1,
+   2,
+   3,
+   2,
+   4
+  ],
+  [
+   0,
+   0,
+   0,
+   0,
+   1,
+   2,
+   3,
+   4,
+   1,
+   3,
+   4,
+   1,
+   2,
+   4,
+   2
+  ],
+  [
+   0,
+   1,
+   0,
+   2,
+   2,
+   2,
+   1
+  ],
+  [
+   0,
+   4,
+   1,
+   1,
+   0,
+   3,
+   2
+  ],
+  [
+   0,
+   1,
+   2,
+   0,
+   3,
+   2
+  ],
+  [
+   0,
+   1,
+   0,
+   1,
+   2,
+   2,
+   0,
+   1,
+   2,
+   1,
+   0
+  ],
+  [
+   0,
+   1,
+   1,
+   2,
+   2,
+   2,
+   0,
+   1,
+   0,
+   2
+  ],
+  [
+   0,
+   1,
+   2,
+   1,
+   0,
+   2,
+   3,
+   4,
+   1,
+   3
+  ],
+  [
+   0,
+   1,
+   0,
+   1,
+   1,
+   2,
+   1,
+   1,
+   3,
+   1,
+   4,
+   1
+  ],
+  [
+   0,
+   1,
+   2,
+   2,
+   3,
+   4,
+   5,
+   2,
+   3,
+   3,
+   6,
+   7
+  ],
+  [
+   0,
+   1,
+   1,
+   1,
+   2,
+   2,
+   0,
+   1
+  ],
+  [
+   0,
+   1,
+   2,
+   0,
+   3,
+   2,
+   0,
+   4,
+   4,
+   3
+  ],
+  [
+   0,
+   1,
+   2,
+   0,
+   2,
+   0,
+   1
+  ],
+  [
+   0,
+   1,
+   1,
+   2,
+   0,
+   2,
+   2
+  ],
+  [
+   0,
+   0,
+   1,
+   2,
+   2,
+   0,
+   1,
+   0
+  ],
+  [
+   0,
+   0,
+   1,
+   2,
+   2,
+   1,
+   1,
+   3
+  ],
+  [
+   0,
+   1,
+   2,
+   1,
+   2,
+   0,
+   2
+  ],
+  [
+   0,
+   1,
+   1,
+   2,
+   0,
+   3,
+   3,
+   0,
+   1
+  ],
+  [
+   0,
+   1,
+   2,
+   2,
+   0,
+   0,
+   0
+  ],
+  [
+   0,
+   1,
+   1,
+   0,
+   0,
+   0,
+   2,
+   2
+  ],
+  [
+   0,
+   1,
+   0,
+   2,
+   2,
+   1,
+   1,
+   0,
+   1
+  ],
+  [
+   0,
+   1,
+   0,
+   1,
+   2,
+   3,
+   0,
+   3,
+   0,
+   0,
+   0,
+   4,
+   2
+  ],
+  [
+   0,
+   0,
+   1,
+   0,
+   0,
+   2,
+   0,
+   2,
+   0,
+   3,
+   2,
+   3,
+   3
+  ],
+  [
+   2,
+   5,
+   0,
+   3,
+   1,
+   2,
+   1,
+   0,
+   4,
+   0,
+   4,
+   5
+  ]
+ ]
+}

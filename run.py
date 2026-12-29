@@ -1,8 +1,8 @@
 """Step 3. Run every method on the same names and save its folders to results/.
 
     python run.py --methods tfidf embedding           seconds
-    python run.py --methods lstm bert                 trains on CPU, under an hour
-    python run.py --methods single_prompt agent       local language model, about two hours
+    python run.py --methods lstm bert                 trains on CPU, about 70 minutes
+    python run.py --methods single_prompt agent       local language model, about 50 minutes
 
 Thresholds are chosen on the dev names. The test names are only used for the final score.
 """
