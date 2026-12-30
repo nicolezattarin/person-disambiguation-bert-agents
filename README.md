@@ -1,24 +1,24 @@
 ![Cover: three identical wooden figures with a gavel, a violin and a paintbrush, each in front of its own folder, one under a magnifying glass](assets/cover.png)
 
-# Namesake Disambiguation
+# Person Disambiguation with BERT and Language Model Agents
 
-**Which John Stanley?** Many people share a name. Give a program nine short texts about "John Stanley" and it should
-work out that they describe three men: a judge in India, a blind composer and a comic book artist.
+## Abstract
 
-This project asks one question: **what does this better, a small model trained for the job, or a language model
-that goes back to check its own work?**
-
-**The trained model wins, narrowly.** On 40 names no method had seen before, BERT trained on 6,000 labelled pairs scores 0.94
-out of 1. The checking agent scores 0.91 with no training, only 20 practice names to tune it, ahead of the same language model with one prompt (0.87).
+Many people share a name, and a program that reads about them has to decide who is meant. Given nine short texts about
+"John Stanley", it should find that they describe three men: a judge in India, a blind composer and a comic book artist.
+We compare two ways to do this: a small model trained for the task, and a language model agent that goes back to check
+its own work. On 40 names that no method had seen before, BERT trained on 6,000 labelled pairs reaches a B-cubed F1 of 0.94.
+The agent reaches 0.91 with no training, only 20 practice names to tune it, ahead of the same language model with one
+prompt (0.87). The trained model wins narrowly, and the agent is the best choice when no labelled examples exist.
 
 ![Filing scores of the eight methods on 40 unseen names](results/scores.png)
 
-## Why it matters
+## Motivation
 
 News archives, search engines and background checks all break when two people are treated as one, or one
 person as two. Matching the name is easy. Deciding who is meant takes reading.
 
-## How the agent works
+## Method
 
 ```mermaid
 flowchart LR
@@ -74,7 +74,7 @@ What the numbers say:
 
 A natural next step is to combine the two: let BERT find the doubts and the language model explain them.
 
-## The data
+## Data
 
 | | Names | People | Texts |
 |---|---|---|---|
@@ -86,7 +86,7 @@ The texts are 40 to 90 word excerpts from English Wikipedia (June 2023). Two peo
 have separate articles. Only people with a known year of death are included, so nobody in the data is alive.
 No name appears in more than one split.
 
-## Run it
+## Reproduce the results
 
 Everything runs on a laptop CPU. No account, API key or GPU is needed. It was tested with Python 3.13 on Linux.
 You also need a C++ compiler for `llama-cpp-python` and about 10 GB of disk space.
@@ -118,7 +118,7 @@ Run the tests with `python -m pytest`. Every folder and every reason the agent g
 | `namesakes/wikipedia.py`, `namesakes/dataset.py` | Build the data |
 | `run.py` | Runs the methods and saves the results |
 
-## Limits
+## Limitations
 
 - Forty names is a small test, so differences of a few hundredths are uncertain. The intervals in the table show how much.
 - Texts about one person come from one article. Texts from different sources would be harder to match.
