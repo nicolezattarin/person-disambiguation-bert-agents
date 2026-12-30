@@ -1,8 +1,8 @@
 ![Cover: three identical wooden figures with a gavel, a violin and a paintbrush, each in front of its own folder, one under a magnifying glass](assets/cover.png)
 
-# Which John Stanley?
+# Namesake Disambiguation
 
-Many people share a name. Give a program nine short texts about "John Stanley" and it should
+**Which John Stanley?** Many people share a name. Give a program nine short texts about "John Stanley" and it should
 work out that they describe three men: a judge in India, a blind composer and a comic book artist.
 
 This project asks one question: **what does this better, a small model trained for the job, or a language model
