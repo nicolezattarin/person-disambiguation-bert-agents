@@ -1,3 +1,5 @@
+![Cover: three identical wooden figures with a gavel, a violin and a paintbrush, each in front of its own folder, one under a magnifying glass](assets/cover.png)
+
 # Which John Stanley?
 
 Many people share a name. Give a program nine short texts about "John Stanley" and it should
@@ -125,7 +127,7 @@ Run the tests with `python -m pytest`. Every folder and every reason the agent g
 
 ## Background
 
-The first version of this repository, from 2023, trained LSTM and BERT models on news articles. It treated every name as
+The first version of this project, from 2023, trained LSTM and BERT models on news articles. It treated every name as
 one person, so it never met two people with the same name. This version trains both ideas on real namesakes, in a compact rewrite.
 
 ## Licence
